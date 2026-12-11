@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outfit studio</title>
+<meta name="claude:search" content="A virtual dressing room where you style an illustrated avatar with tops, bottoms, dresses, jackets, shoes, hairstyles and accessories, choosing colours and prints. Plan looks for events by date and time of day, get dress-code tips and one-tap outfit ideas. Like a paper-doll dress-up game crossed with a personal outfit planner and lookbook.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#170d12);--ink:light-dark(#1d1a1c,#f6eef1);--soft:light-dark(#6b5d63,#bfaeb5);--panel:light-dark(#fbf3f5,#22151b);--line:light-dark(#ead8de,#3a2730);--hot:#c81d63;--hotink:#fff;--chip:light-dark(#fff,#2a1a21)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--hot);color:var(--hotink)}
+header .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
+header h1{font-size:clamp(32px,5vw,48px)}
+header p{margin:0;max-width:52ch;opacity:.92}
+header.band{padding-block:clamp(18px,2.4vw,30px)}
+main .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(16px,3vw,36px);align-items:start}
+@media(max-width:820px){main .wrap{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--panel);border-radius:22px;overflow:hidden;position:relative}
+@media(min-width:821px){.stage{position:sticky;top:16px}}
+#fig{display:block;width:100%;height:auto;max-height:78vh;margin:0 auto}
+.slots{display:flex;gap:6px;flex-wrap:wrap;padding:12px 12px 0}
+.caption{padding:4px 16px 0;color:var(--soft);font-size:14px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;padding:12px 12px 14px;align-items:center}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--chip);cursor:pointer}
+button:hover{border-color:var(--hot)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.pri{background:var(--hot);color:#fff;border-color:var(--hot);font-weight:700}
+button:disabled{opacity:.4;cursor:default}
+select,input{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--chip);padding:0 12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button{font-weight:700}
+.sec{margin-bottom:18px}
+.sec h3{font-size:22px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sec h3 small{font:600 13px Manrope,sans-serif;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{padding:0 14px}
+.chips button.focus{box-shadow:0 0 0 3px var(--hot)}
+.editor{background:var(--panel);border-radius:18px;padding:14px 16px;margin:0 0 18px}
+.editor h3{font-size:20px;margin-bottom:10px}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw button{width:36px;min-height:36px;height:36px;padding:0;border-radius:50%;border:2px solid var(--line);position:relative}
+.sw button.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink);border-color:transparent;background-clip:padding-box}
+.sw button span{position:absolute;inset:0;border-radius:50%}
+.lbl{font-size:14px;color:var(--soft);margin:10px 0 6px;font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input[type=range]{padding:0;accent-color:var(--hot);width:min(260px,100%)}
+#planner{background:var(--ink);color:var(--bg);margin-top:clamp(24px,4vw,48px)}
+#planner h2{font-size:clamp(32px,4.5vw,46px)}
+#planner .grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(16px,3vw,36px);margin-top:18px}
+@media(max-width:820px){#planner .grid{grid-template-columns:minmax(0,1fr)}}
+#planner form{display:grid;gap:10px;align-content:start}
+#planner label{display:grid;gap:4px;font-size:14px;font-weight:600}
+#planner select,#planner input{background:transparent;border-color:color-mix(in srgb,var(--bg) 35%,transparent);color:var(--bg)}
+#planner select option{color:#1d1a1c}
+#planner button{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 40%,transparent)}
+#planner button.pri{background:var(--hot);border-color:var(--hot);color:#fff}
+.tip{border-left:4px solid var(--hot);padding:2px 0 2px 14px;font-size:15px}
+.tip b{display:block;font-size:16px}
+.tip ul{margin:4px 0 0;padding-left:18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+.card{border:1.5px solid color-mix(in srgb,var(--bg) 25%,transparent);border-radius:18px;padding:12px;display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:start}
+.card.next{border-color:var(--hot);border-width:3px}
+.card svg{width:76px;height:auto;border-radius:12px}
+.card h4{margin:0;font-size:17px;line-height:1.2}
+.card p{margin:2px 0 8px;font-size:14px;opacity:.8}
+.card .row button{min-height:40px;padding:0 12px;font-size:14px}
+.badge{display:inline-block;background:var(--hot);color:#fff;border-radius:999px;padding:0 8px;font-size:13px;font-weight:700;margin-bottom:4px}
+.note{font-size:13px;opacity:.75;margin-top:8px}
+dialog{border:0;border-radius:18px;padding:20px;max-width:min(560px,92vw);background:var(--bg);color:var(--ink)}
+dialog textarea{width:100%;min-height:160px;font:14px/1.4 ui-monospace,monospace;border-radius:12px;border:1.5px solid var(--line);padding:10px;background:var(--panel);color:var(--ink)}
+footer{color:var(--soft);font-size:14px}
+@media(prefers-reduced-motion:no-preference){#fig g.fig{transition:transform .25s}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Outfit studio</h1>
+  <p>Dress your avatar, swap hair and accessories, then save the look to the events on your calendar.</p>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <section class="stage" aria-label="Avatar preview">
+    <div class="slots" id="slots"></div>
+    <svg id="fig" viewBox="0 0 300 600" role="img" aria-label="Your styled avatar"></svg>
+    <div class="caption" id="cap"></div>
+    <div class="tools">
+      <button id="undo" title="Undo">Undo</button>
+      <button id="redo" title="Redo">Redo</button>
+      <select id="mood" aria-label="Occasion for ideas"></select>
+      <button id="inspire" class="pri">Style me</button>
+    </div>
+  </section>
+
+  <section aria-label="Wardrobe">
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div id="panel"></div>
+  </section>
+</div></main>
+
+<section id="planner" class="band"><div class="wrap">
+  <h2>Your events, dressed</h2>
+  <div class="grid">
+    <form id="evf">
+      <label>Event<input id="evName" required maxlength="60" placeholder="Friday dinner"></label>
+      <div class="row">
+        <label style="flex:1">Date<input id="evDate" type="date" required></label>
+        <label style="flex:1">Time<input id="evTime" type="time"></label>
+      </div>
+      <label>Occasion<select id="evType"></select></label>
+      <button class="pri" type="submit">Save current look to this event</button>
+      <div class="tip" id="tip"></div>
+      <div class="row">
+        <button type="button" id="backup">Back up looks</button>
+        <button type="button" id="restore">Restore</button>
+      </div>
+    </form>
+    <div>
+      <div class="cards" id="cards"></div>
+      <p class="note" id="sampleNote"></p>
+    </div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">Looks are kept in this browser. Use “Back up looks” to copy them somewhere safe or move them to another device.</div></footer>
+
+<dialog id="dlg">
+  <h3 id="dlgT" style="font-size:24px;margin-bottom:10px"></h3>
+  <p id="dlgP" style="margin-top:0"></p>
+  <textarea id="dlgX" spellcheck="false" aria-label="Backup code"></textarea>
+  <div class="row" style="margin-top:12px;justify-content:flex-end">
+    <span id="dlgMsg" style="flex:1;font-size:14px;color:var(--soft)"></span>
+    <button id="dlgCopy">Copy</button>
+    <button id="dlgOk" class="pri">Done</button>
+    <button id="dlgClose">Close</button>
+  </div>
+</dialog>
+
+<script>
+{
+/* ---------- palettes ---------- */
+const CLR=[['Black','#1d1a1c'],['White','#f7f5f2'],['Ivory','#efe6d2'],['Camel','#c19a6b'],['Chocolate','#5b3a29'],['Grey','#8d8d92'],['Charcoal','#3b3b40'],['Navy','#1f2a44'],['Denim','#4a6c96'],['Sky','#9cc3e6'],['Emerald','#1f7a5a'],['Sage','#a3b18a'],['Olive','#6b6b3a'],['Butter','#f2d479'],['Mustard','#d9a521'],['Coral','#f0715d'],['Red','#c8102e'],['Burgundy','#6d1a2a'],['Blush','#f3c6c8'],['Fuchsia','#d6246e'],['Lilac','#b9a3d6'],['Plum','#5e2a5a'],['Gold','#c9a646'],['Silver','#c0c4c8']];
+const SKIN=['#f6dcc8','#eec4a5','#e0ac85','#c68a5f','#a8693f','#8a5232','#6b3d22','#4a2a18'];
+const HAIRC=['#1b1514','#3b2417','#6a4126','#a8713f','#d9b27c','#e8d3a6','#b0442a','#9a9a9a','#e9e4dc','#d6246e','#5b7fd6'];
+const EYES=['#3b2417','#6a4a2a','#4f7a5a','#4a6c96','#7a8a9a'];
+const LIPS=['#c46a6a','#a83c4a','#d6246e','#e08a7a','#8a3a3a','#b5706a','#d9a0a0'];
+const PATS=[['solid','Solid'],['stripes','Stripes'],['dots','Dots'],['check','Check'],['floral','Floral']];
+const SLOTS=[['morning','Morning'],['day','Daytime'],['evening','Evening'],['night','Night']];
+const SKY={morning:['#fde2d6','#fff6ee','#f1d9cc'],day:['#cfe7f7','#f4fbff','#e3e8ea'],evening:['#f39a83','#fbd3b4','#d9a99a'],night:['#2a1630','#4b2a4f','#1e1220']};
+
+/* ---------- drawing helpers ---------- */
+let U='a';
+const mir=d=>d.replace(/(-?\d+\.?\d*) (-?\d+\.?\d*)/g,(m,x,y)=>`${300-x} ${y}`);
+const sh=(d,f)=>`<path d="${d}" fill="${f}" stroke="rgba(30,15,20,.35)" stroke-width="1.3" stroke-linejoin="round"/><path d="${d}" fill="url(#${U}sh)"/>`;
+const two=(d,f)=>sh(d,f)+sh(mir(d),f);
+const ln=(d,c,w=1.6,o=1)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${o}"/>`;
+const dk='rgba(30,15,20,.35)';
+const crew=b=>`M100 172 L134 164 Q150 182 166 164 L200 172 Q206 230 192 ${b} L108 ${b} Q94 230 100 172 Z`;
+const vee=(b,v=204)=>`M100 172 L136 164 L150 ${v} L164 164 L200 172 Q206 230 192 ${b} L108 ${b} Q94 230 100 172 Z`;
+const SS='M100 172 L120 182 L108 228 L86 220 Z';
+const LS='M100 172 L118 184 Q100 262 94 338 L70 336 Q78 258 88 182 Z';
+const WS='M98 170 L122 186 Q104 262 98 338 L66 336 Q74 256 84 180 Z';
+const WIDE='M108 280 L192 280 Q200 300 202 326 L212 550 L156 550 L150 350 L144 550 L88 550 L98 326 Q100 300 108 280 Z';
+const tank='M112 170 L126 168 Q150 200 174 168 L188 170 Q204 230 192 292 L108 292 Q96 230 112 170 Z';
+
+const CAT={
+ top:[
+  ['none','None',()=>''],
+  ['tee','T-shirt',f=>sh(crew(292),f)+two(SS,f)],
+  ['tank','Tank',f=>sh(tank,f)],
+  ['crop','Crop top',f=>sh('M100 172 L134 164 Q150 182 166 164 L200 172 Q204 215 196 252 L104 252 Q96 215 100 172 Z',f)+two(SS,f)],
+  ['blouse','Blouse',f=>sh(vee(294),f)+two(LS,f)+ln('M94 330 L70 328',dk)+ln(mir('M94 330 L70 328'),dk)],
+  ['shirt','Shirt',f=>sh(vee(296,190),f)+two(LS,f)+two('M136 164 L150 190 L130 186 Z',f)+[206,230,256,280].map(y=>`<circle cx="150" cy="${y}" r="2" fill="${dk}"/>`).join('')],
+  ['turtle','Turtleneck',f=>sh(crew(294),f)+two(LS,f)+sh('M134 138 L166 138 L168 172 L132 172 Z',f)],
+  ['sweater','Sweater',f=>sh(crew(288),f)+two('M100 172 L120 186 Q104 262 98 330 L68 328 Q74 256 86 180 Z',f)+sh('M108 286 L192 286 L194 302 L106 302 Z',f)+ln('M112 294 L188 294',dk,1,.5)]
+ ],
+ bottom:[
+  ['none','None',()=>''],
+  ['pants','Trousers',f=>sh('M108 280 L192 280 Q200 300 198 326 L190 548 L160 548 L152 345 L148 345 L140 548 L110 548 L102 326 Q100 300 108 280 Z',f)+ln('M126 290 L124 545',dk,1,.6)+ln('M174 290 L176 545',dk,1,.6)],
+  ['jeans','Jeans',f=>sh('M106 280 L194 280 Q200 300 198 326 L192 548 L160 548 L152 350 L148 350 L140 548 L108 548 L102 326 Q100 300 106 280 Z',f)+ln('M114 296 Q126 304 134 292',dk,1,.7)+ln(mir('M114 296 Q126 304 134 292'),dk,1,.7)+ln('M150 282 L150 330',dk,1.2,.6)+ln('M106 290 L194 290',dk,1,.5)],
+  ['wide','Wide-leg',f=>sh(WIDE,f)],
+  ['legging','Leggings',f=>sh('M106 280 L194 280 Q200 300 198 326 L190 450 L186 552 L162 552 L156 350 L144 350 L138 552 L114 552 L110 450 L102 326 Q100 300 106 280 Z',f)],
+  ['shorts','Shorts',f=>sh('M108 280 L192 280 Q200 300 200 326 L202 380 L156 380 L150 340 L144 380 L98 380 L100 326 Q100 300 108 280 Z',f)],
+  ['mini','Mini skirt',f=>sh('M108 280 L192 280 L206 372 L94 372 Z',f)],
+  ['midi','Midi skirt',f=>sh('M108 280 L192 280 Q210 380 222 470 Q150 482 78 470 Q90 380 108 280 Z',f)],
+  ['pleat','Pleated skirt',f=>sh('M108 280 L192 280 Q210 380 222 470 Q150 482 78 470 Q90 380 108 280 Z',f)+[96,114,132,150,168,186,204].map((x,i)=>ln(`M${120+i*10} 290 L${x} 470`,dk,1,.5)).join('')],
+  ['maxi','Maxi skirt',f=>sh('M108 280 L192 280 Q214 420 226 552 Q150 562 74 552 Q86 420 108 280 Z',f)]
+ ],
+ dress:[
+  ['none','None',()=>''],
+  ['slip','Slip dress',f=>sh('M114 172 L120 172 Q150 200 180 172 L186 172 Q200 230 188 282 Q210 380 220 472 Q150 484 80 472 Q90 380 112 282 Q100 230 114 172 Z',f)+ln('M118 172 L122 160',f,2)+ln('M182 172 L178 160',f,2)],
+  ['aline','A-line',f=>sh('M100 172 L134 164 Q150 182 166 164 L200 172 Q204 230 188 282 Q208 360 218 420 Q150 432 82 420 Q92 360 112 282 Q96 230 100 172 Z',f)+two(SS,f)+ln('M110 282 L190 282',dk,1,.6)],
+  ['wrap','Wrap dress',f=>sh('M100 172 L136 164 L150 210 L164 164 L200 172 Q204 230 188 282 Q210 380 220 470 Q150 482 80 470 Q90 380 112 282 Q96 230 100 172 Z',f)+two(LS,f)+ln('M164 166 L118 282',dk,1.2)+sh('M110 276 L190 276 L190 288 L110 288 Z',f)+sh('M176 286 L186 330 L174 332 L170 288 Z',f)],
+  ['bodycon','Bodycon mini',f=>sh('M100 172 L134 164 Q150 182 166 164 L200 172 Q206 230 190 282 Q202 300 200 326 L198 372 L102 372 L100 326 Q98 300 110 282 Q94 230 100 172 Z',f)+two(LS,f)],
+  ['gown','Gown',f=>sh('M106 182 Q150 198 194 182 Q200 230 188 282 Q214 420 234 558 Q150 570 66 558 Q86 420 112 282 Q100 230 106 182 Z',f)+ln('M150 300 Q156 430 150 556',dk,1,.4)+ln('M128 300 Q112 430 100 556',dk,1,.35)],
+  ['jump','Jumpsuit',f=>sh(WIDE,f)+sh(tank.replace('292','286'),f)+sh('M108 278 L192 278 L192 290 L108 290 Z',f)]
+ ],
+ outer:[
+  ['none','None',()=>''],
+  ['blazer','Blazer',f=>two(WS,f)+two('M100 170 L134 164 L144 214 L140 332 L102 332 Q96 300 104 270 Q92 230 100 170 Z',f)+two('M134 164 L144 214 L126 196 L128 176 Z','rgba(0,0,0,.14)')+'<circle cx="140" cy="272" r="3" fill="'+dk+'"/>'+ln('M110 300 L130 300',dk,1,.6)+ln(mir('M110 300 L130 300'),dk,1,.6)],
+  ['trench','Trench',f=>two(WS,f)+two('M100 170 L134 164 L146 214 L144 452 L90 452 Q94 340 104 280 Q92 230 100 170 Z',f)+two('M134 164 L146 214 L126 200 L126 176 Z','rgba(0,0,0,.14)')+two('M98 276 L146 276 L146 290 L98 290 Z',f)+[230,256].map(y=>`<circle cx="136" cy="${y}" r="2.5" fill="${dk}"/><circle cx="164" cy="${y}" r="2.5" fill="${dk}"/>`).join('')],
+  ['coat','Long coat',f=>two(WS,f)+two('M98 170 L134 164 L146 214 L146 470 L94 470 Q92 340 102 280 Q90 230 98 170 Z',f)+two('M134 164 L146 214 L124 198 L124 174 Z','rgba(0,0,0,.14)')],
+  ['leather','Leather jacket',f=>two(WS,f)+two('M100 170 L132 164 L142 200 L144 288 L104 288 Q94 230 100 170 Z',f)+two('M132 164 L142 200 L118 190 L118 170 Z','rgba(0,0,0,.2)')+ln('M140 210 L142 284','#c0c4c8',1.5)+two('M102 284 L144 284 L144 292 L102 292 Z',f)],
+  ['denim','Denim jacket',f=>two(WS,f)+two('M100 170 L134 164 L144 210 L144 294 L104 294 Q94 230 100 170 Z',f)+two('M112 206 L134 206 L134 226 L112 226 Z','rgba(0,0,0,.1)')+ln('M104 236 L142 236',dk,1,.6)+ln(mir('M104 236 L142 236'),dk,1,.6)],
+  ['cardi','Cardigan',f=>two(WS,f)+two('M100 170 L136 164 L148 230 L146 320 L102 320 Q96 300 104 270 Q92 230 100 170 Z',f)+[240,262,284,306].map(y=>`<circle cx="143" cy="${y}" r="2.4" fill="${dk}"/>`).join('')],
+  ['puffer','Puffer',f=>two('M96 168 L124 184 Q110 262 104 336 L62 334 Q70 254 80 176 Z',f)+sh('M94 166 Q150 150 206 166 Q216 240 202 306 L98 306 Q84 240 94 166 Z',f)+[200,236,272].map(y=>ln(`M96 ${y} Q150 ${y+8} 204 ${y}`,dk,1.2,.6)).join('')+sh('M128 146 L172 146 L176 172 Q150 180 124 172 Z',f)+ln('M150 172 L150 306',dk,1.2,.7)]
+ ],
+ shoes:[
+  ['none','Barefoot',()=>''],
+  ['sneak','Sneakers',f=>two('M108 548 L140 548 L146 566 Q126 574 104 568 Z',f)+two('M104 564 Q126 572 146 564 L146 568 Q126 576 104 570 Z','#f7f5f2')],
+  ['heels','Heels',f=>two('M112 546 L138 546 Q150 558 152 568 L118 568 Z',f)+two('M112 566 L118 566 L117 580 L113 580 Z',f)],
+  ['loafer','Loafers',f=>two('M108 550 L140 550 Q150 560 148 568 Q126 574 106 568 Z',f)+ln('M114 556 L136 556',dk,1.2,.7)+ln(mir('M114 556 L136 556'),dk,1.2,.7)],
+  ['ankle','Ankle boots',f=>two('M109 512 L141 512 L142 552 Q152 562 148 570 L106 570 Z',f)+two('M106 566 L148 566 L148 572 L106 572 Z','rgba(0,0,0,.35)')],
+  ['knee','Knee boots',f=>two('M108 438 L143 438 L142 552 Q152 562 148 570 L104 570 L108 438 Z',f)+two('M104 566 L148 566 L148 572 L104 572 Z','rgba(0,0,0,.35)')],
+  ['sandal','Sandals',f=>two('M104 568 L148 568 L148 572 L104 572 Z',f)+ln('M112 556 L140 562',f,3)+ln(mir('M112 556 L140 562'),f,3)+ln('M116 548 L136 550',f,3)+ln(mir('M116 548 L136 550'),f,3)]
+ ]
+};
+const HAIR=[
+ ['long','Long straight',f=>sh('M106 90 Q104 36 150 36 Q196 36 194 90 L204 262 Q150 276 96 262 Z',f),f=>sh('M110 100 Q108 42 150 40 Q194 42 190 100 Q184 66 160 58 Q132 64 120 72 Q112 84 110 100 Z',f)+two('M112 92 Q104 170 110 244 L128 240 Q118 170 122 104 Z',f)],
+ ['wavy','Waves',f=>sh('M106 90 Q100 36 150 36 Q200 36 194 90 Q214 130 198 170 Q216 210 200 250 Q150 272 100 250 Q84 210 102 170 Q86 130 106 90 Z',f),f=>sh('M110 100 Q108 42 150 40 Q194 42 190 100 Q184 66 160 58 Q132 64 120 72 Q112 84 110 100 Z',f)+two('M112 92 Q100 140 114 170 Q100 205 112 240 L130 236 Q118 205 128 170 Q116 135 122 104 Z',f)],
+ ['curtain','Curtain bangs',f=>sh('M106 90 Q102 36 150 36 Q198 36 194 90 L200 192 Q150 204 100 192 Z',f),f=>sh('M110 104 Q106 40 150 40 Q194 40 190 104 Q184 70 150 56 Q116 70 110 104 Z',f)+two('M112 96 Q104 150 112 196 L128 190 Q120 150 124 104 Z',f)],
+ ['bob','Bob',f=>sh('M106 92 Q104 38 150 38 Q196 38 194 92 L198 148 Q150 160 102 148 Z',f),f=>sh('M110 96 Q108 42 150 40 Q192 42 190 96 L188 78 Q170 70 150 72 Q130 70 112 78 Z',f)+two('M112 80 L106 150 L126 148 L120 96 Z',f)],
+ ['pixie','Pixie',f=>sh('M112 80 Q112 44 150 44 Q188 44 188 80 L190 112 L110 112 Z',f),f=>sh('M110 100 Q106 44 150 42 Q196 44 190 100 Q186 74 170 66 Q150 78 126 70 Q114 80 110 100 Z',f)],
+ ['pony','Ponytail',f=>sh('M176 56 Q222 80 214 200 Q206 214 196 204 Q206 120 170 70 Z',f),f=>sh('M112 96 Q110 46 150 44 Q190 46 188 96 Q182 66 150 62 Q118 66 112 96 Z',f)+'<circle cx="182" cy="62" r="5" fill="#d6246e"/>'],
+ ['bun','Top bun',f=>`<circle cx="150" cy="34" r="22" fill="${f}" stroke="${dk}"/>`,f=>sh('M112 96 Q110 46 150 44 Q190 46 188 96 Q182 66 150 62 Q118 66 112 96 Z',f)],
+ ['curly','Curls',f=>[[150,70,56],[108,110,34],[192,110,34],[104,150,28],[196,150,28],[120,40,26],[180,40,26],[150,30,28]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`).join(''),f=>[[124,58,16],[144,50,17],[164,52,16],[180,64,14],[116,72,12],[186,80,10]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`).join('')],
+ ['braids','Braids',()=>'',f=>sh('M112 96 Q110 46 150 44 Q190 46 188 96 Q182 66 150 62 Q118 66 112 96 Z',f)+[0,1,2,3,4,5,6,7,8,9].map(i=>`<ellipse cx="116" cy="${110+i*16}" rx="9" ry="10" fill="${f}" stroke="${dk}"/><ellipse cx="184" cy="${110+i*16}" rx="9" ry="10" fill="${f}" stroke="${dk}"/>`).join('')],
+ ['updo','Side updo',f=>`<circle cx="186" cy="70" r="24" fill="${f}" stroke="${dk}"/>`,f=>sh('M110 100 Q106 42 150 40 Q194 42 190 100 Q184 66 150 58 Q122 62 110 100 Z',f)],
+ ['buzz','Buzz cut',()=>'',f=>`<g opacity=".85">${sh('M114 86 Q114 48 150 47 Q186 48 186 86 Q170 70 150 70 Q130 70 114 86 Z',f)}</g>`]
+];
+const ACC=[
+ ['hoops','Hoops','ear',c=>`<circle cx="113" cy="118" r="8" fill="none" stroke="${c}" stroke-width="2.6"/><circle cx="187" cy="118" r="8" fill="none" stroke="${c}" stroke-width="2.6"/>`],
+ ['studs','Studs','ear',c=>`<circle cx="113" cy="108" r="3" fill="${c}"/><circle cx="187" cy="108" r="3" fill="${c}"/>`],
+ ['drops','Drop earrings','ear',c=>two('M113 106 L113 116',c)+two('M113 116 Q107 124 113 130 Q119 124 113 116 Z',c)],
+ ['pend','Pendant','neck',c=>ln('M134 162 Q150 196 166 162',c,1.8)+`<circle cx="150" cy="186" r="4.5" fill="${c}"/>`],
+ ['pearls','Pearls','neck',c=>Array.from({length:13},(_,i)=>{const t=i/12,x=(1-t)**2*132+2*(1-t)*t*150+t*t*168,y=(1-t)**2*162+2*(1-t)*t*204+t*t*162;return`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="${c}" stroke="${dk}" stroke-width=".5"/>`}).join('')],
+ ['choker','Choker','neck',c=>ln('M137 150 Q150 157 163 150',c,5)],
+ ['scarf','Scarf','neck',c=>sh('M126 158 Q150 182 174 158 L178 170 Q150 198 122 170 Z',c)+sh('M156 180 L170 252 L156 256 L146 184 Z',c)],
+ ['glasses','Glasses','eyes',c=>`<g fill="rgba(255,255,255,.18)" stroke="${c}" stroke-width="2.4"><circle cx="136" cy="96" r="11"/><circle cx="164" cy="96" r="11"/></g>`+ln('M147 95 Q150 92 153 95',c,2.2)+ln('M125 94 L114 92',c,2.2)+ln('M175 94 L186 92',c,2.2)],
+ ['sunnies','Sunglasses','eyes',c=>`<g fill="#1d1a1c" fill-opacity=".9" stroke="${c}" stroke-width="2"><rect x="122" y="87" width="26" height="18" rx="7"/><rect x="152" y="87" width="26" height="18" rx="7"/></g>`+ln('M148 94 L152 94',c,2)],
+ ['fedora','Fedora','head',c=>sh('M118 54 Q118 18 150 16 Q182 18 182 54 Z',c)+'<rect x="118" y="42" width="64" height="10" fill="rgba(0,0,0,.35)"/>'+`<ellipse cx="150" cy="56" rx="58" ry="9" fill="${c}" stroke="${dk}"/>`],
+ ['sunhat','Sun hat','head',c=>sh('M116 58 Q116 22 150 20 Q184 22 184 58 Z',c)+`<ellipse cx="150" cy="58" rx="86" ry="13" fill="${c}" stroke="${dk}"/>`+'<rect x="116" y="46" width="68" height="8" fill="#1d1a1c" opacity=".7"/>'],
+ ['beanie','Beanie','head',c=>sh('M108 74 Q106 24 150 22 Q194 24 192 74 Z',c)+sh('M106 62 L194 62 L194 80 L106 80 Z',c)+[0,1,2,3,4,5,6,7].map(i=>ln(`M${112+i*11} 64 L${112+i*11} 78`,dk,1,.5)).join('')],
+ ['beret','Beret','head',c=>`<ellipse cx="158" cy="48" rx="48" ry="16" fill="${c}" stroke="${dk}"/><ellipse cx="158" cy="48" rx="48" ry="16" fill="url(#${U}sh)"/><circle cx="160" cy="32" r="3" fill="${c}"/>`],
+ ['band','Headband','head',c=>ln('M113 80 Q150 30 187 80',c,7)],
+ ['belt','Belt','waist',c=>sh('M107 276 L193 276 L193 287 L107 287 Z',c)+'<rect x="143" y="274" width="14" height="15" rx="2" fill="none" stroke="#c9a646" stroke-width="2.4"/>'],
+ ['tote','Tote bag','bag',c=>ln('M210 346 Q232 296 254 346',c,4)+sh('M202 344 L260 344 L264 408 L198 408 Z',c)],
+ ['clutch','Clutch','bag',c=>sh('M54 346 L106 346 L104 372 L56 372 Z',c)+ln('M54 346 L80 362 L106 346',dk,1.2)],
+ ['cross','Crossbody','bag',c=>ln('M190 170 L112 300',c,3.5)+sh('M90 296 L134 296 L136 332 Q112 338 88 332 Z',c)+ln('M90 306 L134 306',dk,1,.6)],
+ ['watch','Watch','wrist',c=>`<rect x="73" y="324" width="18" height="11" rx="3" fill="${c}" stroke="${dk}"/><circle cx="82" cy="329.5" r="3" fill="#f7f5f2"/>`],
+ ['bangle','Bangles','wrist',c=>`<ellipse cx="218" cy="328" rx="10" ry="4" fill="none" stroke="${c}" stroke-width="2.6"/><ellipse cx="218" cy="334" rx="10" ry="4" fill="none" stroke="${c}" stroke-width="2.6"/>`]
+];
+const SECT=[['top','Tops'],['bottom','Bottoms'],['dress','Dresses & one-pieces'],['outer','Layers'],['shoes','Shoes']];
+
+/* ---------- occasions ---------- */
+const OCC={
+ work:{n:'Work day',tips:['Structured layers read polished: a blazer or long coat over a soft top.','Stick to two neutrals plus one colour.','Closed shoes you can walk in.'],top:['shirt','blouse','turtle','sweater'],bottom:['pants','wide','pleat','midi'],dress:[],outer:['blazer','coat','cardi','trench'],shoes:['loafer','ankle','heels'],acc:['studs','watch','tote','pend'],pal:['Black','White','Ivory','Camel','Grey','Charcoal','Navy','Burgundy','Sage']},
+ interview:{n:'Interview',tips:['Go one notch more formal than the team dresses.','Solid colours, no busy prints.','Keep jewellery small and quiet.'],top:['shirt','blouse','turtle'],bottom:['pants','wide'],dress:[],outer:['blazer'],shoes:['loafer','heels'],acc:['studs','watch','tote'],pal:['Navy','Charcoal','Black','White','Ivory','Camel']},
+ wedding:{n:'Wedding guest',tips:['Never white, ivory or anything that could read bridal.','A dress or jumpsuit with movement; match the venue (garden = midi, evening = longer).','Bring a clutch and a layer for the evening.'],top:[],bottom:[],dress:['wrap','aline','slip','gown','jump'],outer:['none','none','blazer'],shoes:['heels','sandal'],acc:['drops','pearls','clutch','bangle'],pal:['Sky','Lilac','Coral','Emerald','Blush','Butter','Fuchsia','Sage','Burgundy']},
+ gala:{n:'Gala / black tie',tips:['Floor length or a sharp jumpsuit.','Deep jewel tones or classic black.','Statement earrings, no hat, a clutch only.'],top:[],bottom:[],dress:['gown','jump'],outer:['none'],shoes:['heels'],acc:['drops','clutch','pearls','bangle'],pal:['Black','Burgundy','Emerald','Plum','Navy','Gold','Red'],hair:['updo','bun','wavy','long']},
+ date:{n:'Date night',tips:['One feature at a time: show legs or shoulders, not both.','A leather jacket toughens up a slip dress.','Ankle boots or heels you can walk in.'],top:['crop','blouse','tank'],bottom:['mini','jeans','midi'],dress:['slip','bodycon','wrap'],outer:['leather','none','blazer'],shoes:['ankle','heels','knee'],acc:['hoops','drops','cross','choker'],pal:['Black','Red','Burgundy','Plum','Fuchsia','Emerald','Denim']},
+ party:{n:'Party',tips:['Go bold: a bright colour or a print.','Mini lengths and knee boots feel fun.','Small crossbody keeps your hands free to dance.'],top:['crop','tank','blouse'],bottom:['mini','wide','jeans','shorts'],dress:['bodycon','slip','jump'],outer:['leather','none','none'],shoes:['knee','heels','ankle'],acc:['hoops','cross','bangle','choker'],pal:['Fuchsia','Red','Gold','Silver','Black','Lilac','Coral','Emerald']},
+ brunch:{n:'Brunch / casual',tips:['Easy pieces in soft colours.','Denim jacket or cardigan for the morning chill.','Sneakers or loafers.'],top:['tee','blouse','sweater','tank'],bottom:['jeans','midi','wide','pleat'],dress:['aline','wrap'],outer:['denim','cardi','none'],shoes:['sneak','loafer','sandal'],acc:['sunnies','tote','studs','scarf'],pal:['Sky','Butter','Blush','Sage','White','Denim','Coral','Ivory']},
+ travel:{n:'Travel day',tips:['Layers you can take off on the plane.','Stretchy bottoms and slip-on shoes.','A crossbody keeps passport and phone close.'],top:['sweater','tee','turtle'],bottom:['jeans','legging','wide'],dress:[],outer:['trench','puffer','coat','cardi'],shoes:['sneak','loafer','ankle'],acc:['cross','watch','scarf','sunnies'],pal:['Camel','Grey','Navy','Olive','Black','Ivory','Denim']},
+ beach:{n:'Beach / pool',tips:['Breathable, light colours.','Sun hat and sunglasses before anything else.','Sandals, never closed shoes.'],top:['tank','crop','tee'],bottom:['shorts','maxi','mini'],dress:['slip','aline'],outer:['none'],shoes:['sandal'],acc:['sunhat','sunnies','tote','bangle'],pal:['White','Sky','Butter','Coral','Sage','Blush','Mustard']},
+ gym:{n:'Workout',tips:['Fitted pieces that move with you.','Pull hair back.','Proper trainers.'],top:['tank','crop','tee'],bottom:['legging','shorts'],dress:[],outer:['none','puffer'],shoes:['sneak'],acc:['watch','band'],pal:['Black','Grey','Fuchsia','Sky','Lilac','Emerald','Coral'],hair:['pony','bun','braids']}
+};
+
+/* ---------- state ---------- */
+const KEY='outfit-studio-v1';
+const hex=n=>CLR.find(c=>c[0]===n)[1];
+const DEF={me:{skin:SKIN[2],hair:HAIRC[1],eyes:EYES[0],lips:LIPS[0],frame:1},
+ top:{id:'blouse',c:hex('White'),p:'solid'},bottom:{id:'wide',c:hex('Camel'),p:'solid'},dress:{id:'none',c:hex('Emerald'),p:'solid'},
+ outer:{id:'blazer',c:hex('Charcoal'),p:'solid'},shoes:{id:'loafer',c:hex('Black'),p:'solid'},
+ hairdo:'wavy',acc:{hoops:hex('Gold'),tote:hex('Chocolate')},slot:'day'};
+const today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const clone=o=>JSON.parse(JSON.stringify(o));
+function samples(){
+ const a=clone(DEF);a.top={id:'none',c:hex('White'),p:'solid'};a.bottom={id:'none',c:hex('Black'),p:'solid'};a.dress={id:'slip',c:hex('Burgundy'),p:'solid'};a.outer={id:'leather',c:hex('Black'),p:'solid'};a.shoes={id:'ankle',c:hex('Black'),p:'solid'};a.acc={drops:hex('Gold'),cross:hex('Black')};a.slot='night';a.hairdo='long';
+ const b=clone(DEF);b.top={id:'tee',c:hex('White'),p:'stripes'};b.bottom={id:'jeans',c:hex('Denim'),p:'solid'};b.outer={id:'cardi',c:hex('Butter'),p:'solid'};b.shoes={id:'sneak',c:hex('White'),p:'solid'};b.acc={sunnies:hex('Chocolate'),tote:hex('Camel')};b.slot='morning';b.hairdo='pony';
+ const c=clone(DEF);c.slot='evening';c.top={id:'none',c:'#000',p:'solid'};c.bottom={id:'none',c:'#000',p:'solid'};c.dress={id:'gown',c:hex('Emerald'),p:'solid'};c.outer={id:'none',c:'#000',p:'solid'};c.shoes={id:'heels',c:hex('Gold'),p:'solid'};c.acc={drops:hex('Gold'),clutch:hex('Gold')};c.hairdo='updo';
+ return[{id:'s1',name:'Weekend brunch',date:addDays(2),time:'10:30',type:'brunch',look:b,sample:1},{id:'s2',name:'Holiday party',date:addDays(7),time:'20:00',type:'date',look:a,sample:1},{id:'s3',name:'New Year’s Eve gala',date:'2026-12-31',time:'21:00',type:'gala',look:c,sample:1}];
+}
+let st,events,hist=[],fut=[],tab='clothes',focus='top';
+function load(d){
+ let saved=null;
+ try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ const src=d&&d.st?d:saved;
+ st=Object.assign(clone(DEF),src?.st||{});st.me=Object.assign(clone(DEF.me),st.me||{});
+ events=Array.isArray(src?.events)?src.events:samples();
+ if(src?.tab)tab=src.tab;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({st,events,tab}))}catch(e){}}
+window.claude?.hot?.snapshot?.(()=>({st,events,tab}));
+function change(fn){hist.push(JSON.stringify(st));if(hist.length>60)hist.shift();fut=[];fn();save();render()}
+
+/* ---------- avatar ---------- */
+const lum=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255};
+function patDef(id,c,p){
+ const k=lum(c)>.6?'rgba(30,15,20,.45)':'rgba(255,255,255,.55)';
+ const inner={stripes:`<rect y="0" width="12" height="4" fill="${k}"/>`,dots:`<circle cx="3" cy="3" r="2" fill="${k}"/><circle cx="9" cy="9" r="2" fill="${k}"/>`,check:`<rect width="6" height="12" fill="${k}" opacity=".6"/><rect width="12" height="6" fill="${k}" opacity=".6"/>`,floral:`<g fill="${k}"><circle cx="6" cy="3.6" r="1.8"/><circle cx="8.4" cy="6" r="1.8"/><circle cx="6" cy="8.4" r="1.8"/><circle cx="3.6" cy="6" r="1.8"/></g><circle cx="6" cy="6" r="1.4" fill="#f2d479"/>`}[p];
+ return`<pattern id="${id}" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="${c}"/>${inner}</pattern>`;
+}
+const item=(slot,id)=>CAT[slot].find(x=>x[0]===id)||CAT[slot][0];
+let uidN=0;
+function avatar(s,thumb){
+ U='u'+(uidN++)+'_';
+ const m=s.me,sk=m.skin,defs=[],fill={};
+ for(const k of ['top','bottom','dress','outer','shoes']){const g=s[k];if(g.p&&g.p!=='solid'){defs.push(patDef(U+k,g.c,g.p));fill[k]=`url(#${U+k})`}else fill[k]=g.c}
+ const sky=SKY[s.slot]||SKY.day;
+ const hd=HAIR.find(h=>h[0]===s.hairdo)||HAIR[0];
+ const A=id=>{const a=ACC.find(x=>x[0]===id);return s.acc[id]&&a?a[3](s.acc[id]):''};
+ const accOf=zone=>ACC.filter(a=>a[2]===zone).map(a=>A(a[0])).join('');
+ const legs='M108 322 L148 322 L142 450 L138 556 L114 556 L110 450 Z';
+ const hasDress=s.dress.id!=='none';
+ const wear=k=>item(k,s[k].id)[2](fill[k]);
+ const fr=m.frame||1;
+ return`<defs><linearGradient id="${U}sh" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
+<linearGradient id="${U}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient>
+<radialGradient id="${U}spot"><stop offset="0" stop-color="#fff" stop-opacity="${s.slot==='night'?.22:.5}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>${defs.join('')}</defs>
+<rect width="300" height="600" fill="url(#${U}sky)"/>
+${s.slot==='night'?[[40,60],[250,40],[270,120],[30,180],[220,200],[60,120]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="#fff" opacity=".8"/>`).join('')+'<circle cx="245" cy="80" r="18" fill="#f6e7c8" opacity=".9"/>':s.slot==='evening'?'<circle cx="240" cy="420" r="46" fill="#ffd27a" opacity=".55"/>':'<circle cx="245" cy="70" r="26" fill="#fff" opacity=".7"/>'}
+<path d="M0 500 Q150 480 300 500 L300 600 L0 600 Z" fill="${sky[2]}"/>
+<ellipse cx="150" cy="300" rx="130" ry="270" fill="url(#${U}spot)"/>
+<ellipse cx="150" cy="578" rx="78" ry="9" fill="#000" opacity=".16"/>
+<g class="fig" transform="translate(150 0) scale(${fr} 1) translate(-150 0)">
+${hd[2](m.hair)}
+${sh(legs,sk)+sh(mir(legs),sk)}
+${ln('M104 180 Q90 260 82 338',sk,22)}${ln(mir('M104 180 Q90 260 82 338'),sk,22)}
+<circle cx="81" cy="346" r="11" fill="${sk}"/><circle cx="219" cy="346" r="11" fill="${sk}"/>
+${sh('M139 125 L161 125 L163 166 L137 166 Z',sk)}
+${sh('M100 172 Q150 158 200 172 Q206 230 190 282 Q195 300 193 326 L107 326 Q105 300 110 282 Q94 230 100 172 Z',sk)}
+${hasDress?'':sh('M106 178 Q150 190 194 178 Q204 230 190 282 Q202 300 198 332 L102 332 Q98 300 110 282 Q96 230 106 178 Z','#d9c7bb')}
+${two('M110 560 Q126 548 142 560 Q126 572 110 560 Z',sk)}
+${hasDress?wear('dress'):wear('bottom')+wear('top')}
+${wear('shoes')}
+${accOf('waist')}
+${wear('outer')}
+${A('cross')}${A('scarf')}${A('pend')}${A('pearls')}${A('choker')}
+<ellipse cx="113" cy="96" rx="6" ry="10" fill="${sk}"/><ellipse cx="187" cy="96" rx="6" ry="10" fill="${sk}"/>
+${sh('M150 47 C171 47 187 64 187 92 C187 118 170 137 150 137 C130 137 113 118 113 92 C113 64 129 47 150 47 Z',sk)}
+<g><circle cx="128" cy="113" r="7" fill="#e86a6a" opacity=".16"/><circle cx="172" cy="113" r="7" fill="#e86a6a" opacity=".16"/>
+<ellipse cx="136" cy="97" rx="4.5" ry="5.5" fill="${m.eyes}"/><ellipse cx="164" cy="97" rx="4.5" ry="5.5" fill="${m.eyes}"/>
+<circle cx="137.5" cy="95" r="1.4" fill="#fff"/><circle cx="165.5" cy="95" r="1.4" fill="#fff"/>
+${ln('M128 85 Q136 80 144 84',m.hair,2.6)}${ln(mir('M128 85 Q136 80 144 84'),m.hair,2.6)}
+${ln('M150 101 Q146 111 152 113',dk,1.4)}
+<path d="M140 122 Q145 119 150 121 Q155 119 160 122 Q150 132 140 122 Z" fill="${m.lips}"/></g>
+${hd[3](m.hair)}
+${accOf('ear')}${accOf('eyes')}${accOf('head')}
+${A('tote')}${A('clutch')}${s.acc.clutch?`<circle cx="81" cy="346" r="11" fill="${sk}"/>`:''}${accOf('wrist')}
+</g>`;
+}
+
+/* ---------- UI ---------- */
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const swatch=(list,cur,act,names)=>`<div class="sw">${list.map((c,i)=>`<button class="${c===cur?'on':''}" data-act="${act}" data-v="${c}" title="${names?names[i]:c}" aria-label="${names?names[i]:'Colour '+(i+1)}"><span style="background:${c}"></span></button>`).join('')}</div>`;
+const TABS=[['clothes','Clothes'],['hair','Hair'],['extras','Accessories'],['you','You']];
+
+function panel(){
+ if(tab==='clothes'){
+  const g=st[focus]||st.top,it=item(focus,g.id);
+  const ed=it[0]==='none'?`<div class="editor"><h3>Pick something to colour</h3><div style="color:var(--soft)">Choose a piece below, then come back here for colour and print.</div></div>`:
+   `<div class="editor"><h3>${esc(it[1])}: colour and print</h3>${swatch(CLR.map(c=>c[1]),g.c,'gc',CLR.map(c=>c[0]))}
+   <div class="lbl">Print</div><div class="chips">${PATS.map(([k,n])=>`<button class="${(g.p||'solid')===k?'on':''}" data-act="gp" data-v="${k}">${n}</button>`).join('')}</div></div>`;
+  return ed+SECT.map(([k,n])=>`<div class="sec"><h3>${n}<small>${k==='dress'?'replaces top and bottom':''}</small></h3><div class="chips">${CAT[k].map(([id,nm])=>`<button class="${st[k].id===id?'on':''} ${focus===k&&st[k].id===id&&id!=='none'?'focus':''}" data-act="wear" data-k="${k}" data-v="${id}" aria-pressed="${st[k].id===id}">${nm}</button>`).join('')}</div></div>`).join('');
+ }
+ if(tab==='hair')return`<div class="sec"><h3>Style</h3><div class="chips">${HAIR.map(([id,n])=>`<button class="${st.hairdo===id?'on':''}" data-act="hair" data-v="${id}" aria-pressed="${st.hairdo===id}">${n}</button>`).join('')}</div></div>
+  <div class="editor"><h3>Hair colour</h3>${swatch(HAIRC,st.me.hair,'me',null).replaceAll('data-act="me"','data-act="me" data-k="hair"')}</div>`;
+ if(tab==='extras'){
+  const fa=ACC.find(a=>a[0]===focus);
+  const groups=[['ear','Earrings'],['neck','Neck'],['eyes','Eyewear'],['head','Hats & bands'],['bag','Bags'],['waist','Belts'],['wrist','Wrist']];
+  return(fa&&st.acc[fa[0]]?`<div class="editor"><h3>${fa[1]}: colour</h3>${swatch(CLR.map(c=>c[1]),st.acc[fa[0]],'ac',CLR.map(c=>c[0]))}</div>`:`<div class="editor"><h3>Tap to wear, tap again to recolour</h3><div style="color:var(--soft)">One hat, one pair of earrings and one bag at a time; the rest stack freely.</div></div>`)+
+  groups.map(([z,n])=>`<div class="sec"><h3>${n}</h3><div class="chips">${ACC.filter(a=>a[2]===z).map(a=>`<button class="${st.acc[a[0]]?'on':''} ${focus===a[0]&&st.acc[a[0]]?'focus':''}" data-act="acc" data-v="${a[0]}" aria-pressed="${!!st.acc[a[0]]}">${a[1]}</button>`).join('')}${st.acc[ACC.find(a=>a[2]===z&&st.acc[a[0]])?.[0]]?`<button data-act="accoff" data-v="${z}">Remove</button>`:''}</div></div>`).join('');
+ }
+ return`<div class="editor"><h3>Skin tone</h3>${swatch(SKIN,st.me.skin,'me').replaceAll('data-act="me"','data-act="me" data-k="skin"')}
+ <div class="lbl">Eyes</div>${swatch(EYES,st.me.eyes,'me').replaceAll('data-act="me"','data-act="me" data-k="eyes"')}
+ <div class="lbl">Lips</div>${swatch(LIPS,st.me.lips,'me').replaceAll('data-act="me"','data-act="me" data-k="lips"')}
+ <div class="lbl"><label for="frame">Build</label></div><input id="frame" type="range" min="0.88" max="1.2" step="0.02" value="${st.me.frame}"></div>
+ <p style="color:var(--soft)">Match the avatar to you once; your outfits and events keep it.</p>`;
+}
+function caption(s){
+ const parts=(s.dress.id!=='none'?['dress']:['top','bottom']).concat(['outer','shoes']).map(k=>{const it=item(k,s[k].id);if(it[0]==='none')return'';const cn=CLR.find(c=>c[1]===s[k].c)?.[0]||'';return`${cn} ${it[1].toLowerCase()}${s[k].p&&s[k].p!=='solid'?' ('+s[k].p+')':''}`}).filter(Boolean);
+ const ac=Object.keys(s.acc).map(id=>ACC.find(a=>a[0]===id)?.[1].toLowerCase()).filter(Boolean);
+ return parts.join(' · ')+(ac.length?' · '+ac.join(', '):'');
+}
+function fmtDate(ds,t){const[y,m,d]=ds.split('-').map(Number);const dt=new Date(y,m-1,d);let s=dt.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});if(t){const[h,mi]=t.split(':').map(Number);s+=', '+new Date(2000,0,1,h,mi).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}return s}
+const slotFor=t=>{if(!t)return null;const h=+t.split(':')[0];return h<11?'morning':h<17?'day':h<20?'evening':'night'};
+function cards(){
+ const t=today(),list=[...events].sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+ const next=list.find(e=>e.date>=t);
+ $('cards').innerHTML=list.length?list.map(e=>`<div class="card ${e===next?'next':''}"><svg viewBox="40 0 220 600" aria-hidden="true">${avatar(e.look)}</svg><div>${e===next?'<span class="badge">Next up</span>':''}<h4>${esc(e.name)}</h4><p>${esc(fmtDate(e.date,e.time))} · ${esc(OCC[e.type]?.n||'')}${e.date<t?' · past':''}</p><div class="row"><button data-ev="wear" data-id="${esc(e.id)}">Try on</button><button data-ev="upd" data-id="${esc(e.id)}">Update</button><button data-ev="del" data-id="${esc(e.id)}" aria-label="Delete ${esc(e.name)}">Delete</button></div></div></div>`).join(''):'<p>No events yet. Add one on the left and your current look is saved with it.</p>';
+ $('sampleNote').textContent=events.some(e=>e.sample)?'The first events are examples to show how it works; delete them whenever you like.':'';
+}
+function tipFor(k){const o=OCC[k];$('tip').innerHTML=`<b>${esc(o.n)}: what works</b><ul>${o.tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`}
+function render(){
+ $('fig').innerHTML=avatar(st);
+ $('cap').textContent=caption(st);
+ $('slots').innerHTML=SLOTS.map(([k,n])=>`<button class="${st.slot===k?'on':''}" data-act="slot" data-v="${k}" aria-pressed="${st.slot===k}">${n}</button>`).join('');
+ $('tabs').innerHTML=TABS.map(([k,n])=>`<button role="tab" aria-selected="${tab===k}" class="${tab===k?'on':''}" data-tab="${k}">${n}</button>`).join('');
+ $('panel').innerHTML=panel();
+ $('undo').disabled=!hist.length;$('redo').disabled=!fut.length;
+ cards();
+}
+
+/* ---------- styling ideas ---------- */
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function inspire(k){
+ const o=OCC[k];
+ change(()=>{
+  const pal=o.pal.map(hex),c1=pick(pal);let c2=pick(pal);if(c2===c1)c2=pick(pal);
+  const useDress=o.dress.length&&(!o.top.length||Math.random()<.45);
+  const pat=()=>Math.random()<.2&&k!=='interview'&&k!=='gala'?pick(['stripes','dots','check','floral']):'solid';
+  if(useDress){st.dress={id:pick(o.dress),c:c1,p:pat()};st.top.id='none';st.bottom.id='none'}
+  else{st.dress.id='none';st.top={id:pick(o.top),c:c1,p:pat()};st.bottom={id:pick(o.bottom),c:c2,p:'solid'}}
+  st.outer={id:pick(o.outer),c:pick(pal.filter(c=>c!==c1).concat(c2)),p:'solid'};
+  st.shoes={id:pick(o.shoes),c:pick([hex('Black'),hex('Camel'),hex('White'),c2,hex('Gold')]),p:'solid'};
+  st.acc={};const used=new Set();
+  for(const a of [...o.acc].sort(()=>Math.random()-.5).slice(0,3)){const z=ACC.find(x=>x[0]===a)[2];if(['ear','head','bag','eyes'].includes(z)&&used.has(z))continue;used.add(z);st.acc[a]=['ear','neck','wrist'].includes(z)?pick([hex('Gold'),hex('Silver')]):pick([hex('Black'),hex('Camel'),hex('Chocolate'),c2])}
+  if(o.hair)st.hairdo=pick(o.hair);
+ });
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const d=b.dataset;
+ if(d.tab){tab=d.tab;focus=tab==='clothes'?'top':tab==='extras'?Object.keys(st.acc)[0]||'':focus;save();render();return}
+ switch(d.act){
+  case 'slot':change(()=>st.slot=d.v);break;
+  case 'wear':focus=d.k;change(()=>{st[d.k].id=d.v;if(d.k==='dress'&&d.v!=='none'){st.top.id='none';st.bottom.id='none'}if((d.k==='top'||d.k==='bottom')&&d.v!=='none')st.dress.id='none';if(d.k==='top'&&d.v!=='none'&&st.bottom.id==='none')st.bottom.id='jeans';if(d.k==='bottom'&&d.v!=='none'&&st.top.id==='none')st.top.id='tee'});break;
+  case 'gc':change(()=>st[focus].c=d.v);break;
+  case 'gp':change(()=>st[focus].p=d.v);break;
+  case 'hair':change(()=>st.hairdo=d.v);break;
+  case 'me':change(()=>st.me[d.k]=d.v);break;
+  case 'acc':{const a=ACC.find(x=>x[0]===d.v);if(st.acc[d.v]&&focus!==d.v){focus=d.v;render();break}
+   if(st.acc[d.v]&&focus===d.v){change(()=>delete st.acc[d.v]);break}
+   focus=d.v;change(()=>{if(['ear','head','bag','eyes'].includes(a[2]))for(const x of ACC)if(x[2]===a[2])delete st.acc[x[0]];st.acc[d.v]=a[2]==='ear'||a[2]==='neck'||a[2]==='wrist'?hex('Gold'):a[2]==='eyes'?hex('Black'):hex('Camel')});break}
+  case 'accoff':change(()=>{for(const x of ACC)if(x[2]===d.v)delete st.acc[x[0]]});break;
+  case 'ac':change(()=>st.acc[focus]=d.v);break;
+ }
+ if(d.ev){
+  const ev=events.find(x=>x.id===d.id);if(!ev)return;
+  if(d.ev==='wear'){change(()=>Object.assign(st,clone(ev.look),{me:st.me}));$('fig').scrollIntoView({block:'nearest'})}
+  if(d.ev==='upd'){ev.look=clone(st);delete ev.sample;save();cards()}
+  if(d.ev==='del'){events=events.filter(x=>x!==ev);save();cards()}
+ }
+});
+document.addEventListener('input',e=>{if(e.target.id==='frame'){st.me.frame=+e.target.value;save();$('fig').innerHTML=avatar(st)}});
+document.addEventListener('change',e=>{if(e.target.id==='frame'){hist.push(JSON.stringify(Object.assign({},st,{me:Object.assign({},st.me,{frame:DEF.me.frame})})));fut=[];$('undo').disabled=false}});
+$('undo').onclick=()=>{if(!hist.length)return;fut.push(JSON.stringify(st));st=JSON.parse(hist.pop());save();render()};
+$('redo').onclick=()=>{if(!fut.length)return;hist.push(JSON.stringify(st));st=JSON.parse(fut.pop());save();render()};
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();(e.shiftKey?$('redo'):$('undo')).click()}});
+$('inspire').onclick=()=>inspire($('mood').value);
+$('mood').onchange=()=>{$('evType').value=$('mood').value;tipFor($('mood').value)};
+$('evType').onchange=()=>{$('mood').value=$('evType').value;tipFor($('evType').value)};
+$('evTime').onchange=()=>{const s=slotFor($('evTime').value);if(s&&s!==st.slot)change(()=>st.slot=s)};
+$('evf').onsubmit=e=>{e.preventDefault();
+ events.push({id:'e'+Date.now(),name:$('evName').value.trim()||'Event',date:$('evDate').value,time:$('evTime').value,type:$('evType').value,look:clone(st)});
+ save();cards();$('evName').value='';};
+
+/* ---------- backup ---------- */
+const dlg=$('dlg');let mode='';
+$('backup').onclick=()=>{mode='b';$('dlgT').textContent='Back up your looks';$('dlgP').textContent='Copy this code and keep it in a note or email to yourself. Paste it into “Restore” on any device.';$('dlgX').value=JSON.stringify({st,events});$('dlgX').readOnly=true;$('dlgCopy').hidden=false;$('dlgOk').hidden=true;$('dlgMsg').textContent='';dlg.showModal()};
+$('restore').onclick=()=>{mode='r';$('dlgT').textContent='Restore looks';$('dlgP').textContent='Paste a backup code. It replaces your avatar and events here.';$('dlgX').value='';$('dlgX').readOnly=false;$('dlgCopy').hidden=true;$('dlgOk').hidden=false;$('dlgMsg').textContent='';dlg.showModal()};
+$('dlgCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('dlgX').value);$('dlgMsg').textContent='Copied.'}catch(e){$('dlgX').select();$('dlgMsg').textContent='Select all and copy manually.'}};
+$('dlgOk').onclick=()=>{try{const d=JSON.parse($('dlgX').value);if(!d.st||!Array.isArray(d.events))throw 0;hist.push(JSON.stringify(st));load(d);save();render();dlg.close()}catch(e){$('dlgMsg').textContent='That code doesn’t look right.'}};
+$('dlgClose').onclick=()=>dlg.close();
+
+/* ---------- start ---------- */
+function start(d){
+ load(d);
+ const opts=Object.entries(OCC).map(([k,o])=>`<option value="${k}">${o.n}</option>`).join('');
+ $('mood').innerHTML=opts;$('evType').innerHTML=opts;$('mood').value='work';$('evType').value='work';tipFor('work');
+ $('evDate').value=today();
+ render();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
