@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Outfit studio</title>
-<meta name="claude:search" content="A virtual dressing room where you style an illustrated avatar with tops, bottoms, dresses, jackets, shoes, hairstyles and accessories, choosing colours and prints. Plan looks for events by date and time of day, get dress-code tips and one-tap outfit ideas. Like a paper-doll dress-up game crossed with a personal outfit planner and lookbook.">
+<meta name="claude:search" content="A virtual fitting room: upload a full-body photo and photos of real garments, remove the garment background and place, resize and rotate clothes over the person, then save the image. Also style an illustrated avatar with tops, bottoms, dresses, jackets, shoes, hairstyles and accessories, choosing colours and prints. Plan looks for events by date and time of day, get dress-code tips and one-tap outfit ideas. Like a paper-doll dress-up game crossed with a personal outfit planner and lookbook.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -78,6 +78,29 @@ input[type=range]{padding:0;accent-color:var(--hot);width:min(260px,100%)}
 .note{font-size:13px;opacity:.75;margin-top:8px}
 dialog{border:0;border-radius:18px;padding:20px;max-width:min(560px,92vw);background:var(--bg);color:var(--ink)}
 dialog textarea{width:100%;min-height:160px;font:14px/1.4 ui-monospace,monospace;border-radius:12px;border:1.5px solid var(--line);padding:10px;background:var(--panel);color:var(--ink)}
+#foto .ph-head{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;margin-bottom:16px}
+#foto h2,.subh h2{font-size:clamp(32px,4.5vw,46px)}
+#foto .ph-head p{margin:0;max-width:60ch;color:var(--soft)}
+.ph-grid{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(16px,3vw,36px);align-items:start}
+@media(max-width:820px){.ph-grid{grid-template-columns:minmax(0,1fr)}}
+.ph-stage{background:var(--panel);border-radius:22px;min-height:440px;display:grid;place-items:center;overflow:hidden;padding:12px}
+.ph-stage.drag{box-shadow:inset 0 0 0 3px var(--hot)}
+#cv{touch-action:none;display:block;border-radius:12px;cursor:grab}
+#cv[hidden],.ph-empty[hidden],.step[hidden]{display:none}
+.ph-empty{text-align:center;max-width:38ch;padding:24px}
+.ph-empty h3{font-size:28px;margin-bottom:10px}
+.ph-empty ol{text-align:start;padding-left:20px;color:var(--soft)}
+.step{border-top:1.5px solid var(--line);padding-top:12px;margin-bottom:16px}
+.step:first-child{border-top:0;padding-top:0}
+.step h3{font-size:22px;margin-bottom:8px}
+.layers{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.layers button,.layers button.on{height:64px;min-height:64px;width:64px;padding:4px;border-radius:14px;background-color:#fff;background-size:contain;background-repeat:no-repeat;background-position:center;background-origin:content-box;color:#1d1a1c}
+.layers button.on{box-shadow:0 0 0 3px var(--hot);border-color:var(--hot)}
+.sl{display:grid;grid-template-columns:8em minmax(0,1fr) 3.5em;gap:8px;align-items:center;font-size:14px;font-weight:600;margin:4px 0}
+.sl output{font-weight:400;color:var(--soft);text-align:end}
+.sl input{width:100%}
+.hint{font-size:14px;color:var(--soft);margin:8px 0 0}
+#phDlg img{max-width:100%;max-height:70vh;display:block;margin:0 auto 12px;border-radius:12px}
 footer{color:var(--soft);font-size:14px}
 @media(prefers-reduced-motion:no-preference){#fig g.fig{transition:transform .25s}}
 </style>
@@ -85,8 +108,79 @@ footer{color:var(--soft);font-size:14px}
 <body>
 <header class="band"><div class="wrap">
   <h1>Outfit studio</h1>
-  <p>Dress your avatar, swap hair and accessories, then save the look to the events on your calendar.</p>
+  <p>Pruébate tu ropa real sobre tu foto, o juega con el avatar y guarda cada look para tus eventos.</p>
 </div></header>
+
+<section id="foto" class="band"><div class="wrap">
+  <div class="ph-head">
+    <h2>Pruébatelo en tu foto</h2>
+    <p>Sube una foto de cuerpo entero y fotos de tus prendas. La app quita el fondo de la prenda y tú la colocas encima. Todo pasa en tu dispositivo: las fotos no se suben a ningún sitio ni se guardan.</p>
+  </div>
+  <div class="ph-grid">
+    <div class="ph-stage" id="phStage">
+      <canvas id="cv" hidden aria-label="Vista previa del probador"></canvas>
+      <div class="ph-empty" id="phEmpty">
+        <h3>Empieza con una foto</h3>
+        <ol>
+          <li>Foto de la persona de frente, de cuerpo entero, con buena luz.</li>
+          <li>Foto de cada prenda extendida sobre un fondo liso (cama, suelo o pared), tomada desde arriba.</li>
+          <li>Arrastra la prenda a su sitio, ajusta tamaño y giro, y borra lo que sobre.</li>
+        </ol>
+        <button class="pri" id="phPick1">Subir foto de la persona</button>
+        <p class="hint">También puedes arrastrar las fotos aquí.</p>
+      </div>
+    </div>
+    <div>
+      <div class="step">
+        <h3>1. La persona</h3>
+        <button id="phPick2">Subir o cambiar foto</button>
+        <input type="file" id="inPerson" accept="image/*" hidden>
+      </div>
+      <div class="step">
+        <h3>2. Prendas</h3>
+        <div class="row">
+          <select id="gType" aria-label="Tipo de prenda">
+            <option value="top">Camisa / blusa / top</option>
+            <option value="outer">Chaqueta / abrigo</option>
+            <option value="dress">Vestido / enterizo</option>
+            <option value="bottom">Pantalón / falda</option>
+            <option value="shoes">Zapatos</option>
+            <option value="acc">Accesorio / bolso</option>
+          </select>
+          <button class="pri" id="phAdd">Añadir prenda</button>
+          <input type="file" id="inGarment" accept="image/*" multiple hidden>
+        </div>
+        <div class="layers" id="layers"></div>
+      </div>
+      <div class="step" id="phEdit" hidden>
+        <h3>3. Ajustar la prenda</h3>
+        <div class="chips" id="phModes"></div>
+        <p class="hint" id="phModeHint"></p>
+        <div class="sl"><label for="phBrush">Pincel</label><input type="range" id="phBrush" min="6" max="120" value="34"><output id="oBrush"></output></div>
+        <div class="sl"><label for="phSize">Tamaño</label><input type="range" id="phSize" min="0.2" max="3" step="0.01"><output id="oSize"></output></div>
+        <div class="sl"><label for="phW">Ancho</label><input type="range" id="phW" min="0.5" max="1.6" step="0.01"><output id="oW"></output></div>
+        <div class="sl"><label for="phH">Largo</label><input type="range" id="phH" min="0.5" max="1.6" step="0.01"><output id="oH"></output></div>
+        <div class="sl"><label for="phRot">Giro</label><input type="range" id="phRot" min="-45" max="45" step="0.5"><output id="oRot"></output></div>
+        <div class="sl"><label for="phOp">Opacidad</label><input type="range" id="phOp" min="0.3" max="1" step="0.01"><output id="oOp"></output></div>
+        <div class="sl"><label for="phTol">Quitar fondo</label><input type="range" id="phTol" min="0" max="120" step="1"><output id="oTol"></output></div>
+        <div class="row" style="margin-top:8px">
+          <button id="phFlip">Voltear</button>
+          <button id="phUp">Al frente</button>
+          <button id="phDown">Atrás</button>
+          <button id="phDel">Quitar prenda</button>
+        </div>
+      </div>
+      <div class="row">
+        <button id="phUndo">Deshacer</button>
+        <button class="pri" id="phSave">Guardar imagen</button>
+        <button id="phClear">Empezar de nuevo</button>
+      </div>
+      <p class="hint">Consejo: si quedan restos de fondo, sube “Quitar fondo” o usa la varita sobre esa zona. Si se borra parte de la prenda, bájalo o usa Restaurar.</p>
+    </div>
+  </div>
+</div></section>
+
+<div class="band subh" style="padding-bottom:0"><div class="wrap"><h2>Juega con el avatar</h2></div></div>
 
 <main class="band"><div class="wrap">
   <section class="stage" aria-label="Avatar preview">
@@ -143,6 +237,13 @@ footer{color:var(--soft);font-size:14px}
     <button id="dlgOk" class="pri">Done</button>
     <button id="dlgClose">Close</button>
   </div>
+</dialog>
+
+<dialog id="phDlg">
+  <h3 style="font-size:24px;margin-bottom:10px">Tu look</h3>
+  <img id="phImg" alt="Imagen del look terminado">
+  <p id="phDlgP" class="hint" style="margin-bottom:12px"></p>
+  <div class="row" style="justify-content:flex-end"><button id="phDlgClose">Cerrar</button></div>
 </dialog>
 
 <script>
@@ -486,6 +587,136 @@ function start(d){
  render();
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),cx=cv.getContext('2d'),stage=$('phStage');
+const MAXP=1600,MAXG=900;
+const PRESET={top:[.42,.5],outer:[.44,.58],dress:[.55,.55],bottom:[.68,.45],shoes:[.93,.32],acc:[.30,.22]};
+const NAMES={top:'Parte de arriba',outer:'Chaqueta',dress:'Vestido',bottom:'Parte de abajo',shoes:'Zapatos',acc:'Accesorio'};
+const MODES=[['move','Mover','Arrastra la prenda. Con dos dedos la escalas y giras; con la rueda del ratón cambias el tamaño.'],['erase','Borrar','Pinta sobre lo que sobra de la prenda (restos de fondo, perchas, etiquetas).'],['restore','Restaurar','Pinta para recuperar partes de la prenda que se borraron.'],['wand','Varita','Toca una zona de fondo que quedó (por ejemplo entre los tirantes) y se borra todo lo de ese color.']];
+let person=null,L=[],sel=-1,mode='move',K=1,dpr=1,undo=[];
+
+const loadImg=f=>new Promise((res,rej)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{res(i);URL.revokeObjectURL(u)};i.onerror=()=>{rej();URL.revokeObjectURL(u)};i.src=u});
+function toCanvas(img,max){const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*k));c.height=Math.max(1,Math.round(img.naturalHeight*k));c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c}
+const PW=()=>person?person.width:1000,PH=()=>person?person.height:1400;
+
+/* ---- background removal ---- */
+function bgColor(d,w,h){const r=[],g=[],b=[];const add=i=>{r.push(d[i]);g.push(d[i+1]);b.push(d[i+2])};
+ for(let x=0;x<w;x+=2){add(x*4);add(((h-1)*w+x)*4)}for(let y=0;y<h;y+=2){add(y*w*4);add((y*w+w-1)*4)}
+ const med=a=>a.sort((p,q)=>p-q)[a.length>>1];return[med(r),med(g),med(b)]}
+const dist=(d,i,c)=>{const dr=d[i]-c[0],dg=d[i+1]-c[1],db=d[i+2]-c[2];return Math.sqrt(.3*dr*dr+.59*dg*dg+.11*db*db)*1.6};
+function flood(d,w,h,seeds,ref,tol,out,val){
+ const seen=new Uint8Array(w*h),st=new Int32Array(w*h);let n=0;
+ for(const p of seeds)if(!seen[p]&&dist(d,p*4,ref)<tol){seen[p]=1;st[n++]=p}
+ while(n){const p=st[--n];out[p]=val;const x=p%w,y=(p-x)/w;
+  if(x>0){const q=p-1;if(!seen[q]){seen[q]=1;if(dist(d,q*4,ref)<tol)st[n++]=q}}
+  if(x<w-1){const q=p+1;if(!seen[q]){seen[q]=1;if(dist(d,q*4,ref)<tol)st[n++]=q}}
+  if(y>0){const q=p-w;if(!seen[q]){seen[q]=1;if(dist(d,q*4,ref)<tol)st[n++]=q}}
+  if(y<h-1){const q=p+w;if(!seen[q]){seen[q]=1;if(dist(d,q*4,ref)<tol)st[n++]=q}}}
+}
+function autoMask(l){const{w,h}=l,d=l.src.data,a=l.auto;a.fill(255);if(l.tol>0){
+ const seeds=[];for(let x=0;x<w;x++){seeds.push(x,(h-1)*w+x)}for(let y=0;y<h;y++){seeds.push(y*w,y*w+w-1)}
+ flood(d,w,h,seeds,l.bg,l.tol,a,0);
+ const b=a.slice();for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const p=y*w+x;if(b[p]&&(!b[p-1]||!b[p+1]||!b[p-w]||!b[p+w]))a[p]=110}}}
+function compose(l){const{w,h}=l,s=l.src.data,o=l.cur.data,a=l.auto,m=l.man;
+ for(let p=0,i=3;p<w*h;p++,i+=4){o[i-3]=s[i-3];o[i-2]=s[i-2];o[i-1]=s[i-1];o[i]=m[p]<0?0:m[p]>0?s[i]:Math.min(s[i],a[p])}
+ l.out.getContext('2d').putImageData(l.cur,0,0)}
+
+function makeLayer(c,type){const w=c.width,h=c.height,src=c.getContext('2d').getImageData(0,0,w,h);
+ const l={src,w,h,type,auto:new Uint8ClampedArray(w*h),man:new Int8Array(w*h),cur:new ImageData(w,h),out:document.createElement('canvas'),tol:42,sx:1,sy:1,r:0,op:1,flip:false};
+ l.out.width=w;l.out.height=h;l.bg=bgColor(src.data,w,h);
+ const hasAlpha=src.data[3]<250&&src.data[(w*h-1)*4+3]<250;if(hasAlpha)l.tol=0;
+ autoMask(l);compose(l);
+ const[py,pw]=PRESET[type];l.s0=l.s=PW()*pw/w;l.x=PW()/2;l.y=PH()*py;
+ const t=document.createElement('canvas'),k=96/Math.max(w,h);t.width=w*k;t.height=h*k;t.getContext('2d').drawImage(l.out,0,0,t.width,t.height);l.thumb=t.toDataURL('image/png');
+ return l}
+
+/* ---- view ---- */
+function size(){if(!person&&!L.length){cv.hidden=true;$('phEmpty').hidden=false;return}
+ cv.hidden=false;$('phEmpty').hidden=true;
+ const W=stage.clientWidth-24,maxH=Math.max(360,Math.min(innerHeight*.82,960));let k=W/PW();if(PH()*k>maxH)k=maxH/PH();
+ dpr=devicePixelRatio||1;cv.style.width=Math.round(PW()*k)+'px';cv.style.height=Math.round(PH()*k)+'px';cv.width=Math.round(PW()*k*dpr);cv.height=Math.round(PH()*k*dpr);K=k*dpr;draw()}
+function paint(ctx,sc,ui){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.setTransform(sc,0,0,sc,0,0);
+ if(person)ctx.drawImage(person,0,0);else{ctx.fillStyle='#e9dfe3';ctx.fillRect(0,0,PW(),PH())}
+ L.forEach((l,i)=>{ctx.save();ctx.translate(l.x,l.y);ctx.rotate(l.r*Math.PI/180);ctx.scale(l.s*l.sx*(l.flip?-1:1),l.s*l.sy);ctx.globalAlpha=l.op;
+  ctx.shadowColor='rgba(0,0,0,.28)';ctx.shadowBlur=PW()*.012*sc;ctx.shadowOffsetY=PW()*.004*sc;ctx.drawImage(l.out,-l.w/2,-l.h/2);ctx.restore();
+  if(ui&&i===sel){ctx.save();ctx.translate(l.x,l.y);ctx.rotate(l.r*Math.PI/180);const bw=l.w*l.s*l.sx,bh=l.h*l.s*l.sy;ctx.setLineDash([8/sc,6/sc]);ctx.lineWidth=2/sc;ctx.strokeStyle='#c81d63';ctx.strokeRect(-bw/2,-bh/2,bw,bh);ctx.restore()}})}
+let raf=0;function draw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;paint(cx,K,true);if(cursor&&mode!=='move'&&mode!=='wand'){cx.setTransform(1,0,0,1,0,0);cx.beginPath();cx.arc(cursor[0]*dpr,cursor[1]*dpr,+$('phBrush').value*dpr/2,0,7);cx.strokeStyle='#fff';cx.lineWidth=2*dpr;cx.stroke();cx.strokeStyle='#c81d63';cx.lineWidth=1*dpr;cx.stroke()}})}
+
+/* ---- controls ---- */
+const sliders=[['phSize','oSize',l=>l.s/l.s0,(l,v)=>l.s=l.s0*v,v=>Math.round(v*100)+'%'],['phW','oW',l=>l.sx,(l,v)=>l.sx=v,v=>Math.round(v*100)+'%'],['phH','oH',l=>l.sy,(l,v)=>l.sy=v,v=>Math.round(v*100)+'%'],['phRot','oRot',l=>l.r,(l,v)=>l.r=v,v=>Math.round(v)+'°'],['phOp','oOp',l=>l.op,(l,v)=>l.op=v,v=>Math.round(v*100)+'%'],['phTol','oTol',l=>l.tol,(l,v)=>{l.tol=v;autoMask(l);compose(l)},v=>v==0?'no':Math.round(v)]];
+function ui(){
+ $('layers').innerHTML=L.map((l,i)=>`<button class="${i===sel?'on':''}" data-layer="${i}" aria-label="${NAMES[l.type]} ${i+1}" title="${NAMES[l.type]}" style="background-image:url(${l.thumb})"></button>`).join('');
+ $('phModes').innerHTML=MODES.map(([k,n])=>`<button class="${mode===k?'on':''}" data-mode="${k}" aria-pressed="${mode===k}">${n}</button>`).join('');
+ $('phModeHint').textContent=MODES.find(m=>m[0]===mode)[2];
+ $('phEdit').hidden=sel<0;$('oBrush').textContent=$('phBrush').value+'px';
+ const l=L[sel];if(l)for(const[id,o,get,,fmt]of sliders){$(id).value=get(l);$(o).textContent=fmt(get(l))}
+ $('phUndo').disabled=!undo.length;$('phSave').disabled=!person;
+}
+function snap(){const l=L[sel];if(!l)return;undo.push({l,man:l.man.slice(),p:{x:l.x,y:l.y,s:l.s,sx:l.sx,sy:l.sy,r:l.r,op:l.op,flip:l.flip,tol:l.tol}});if(undo.length>40)undo.shift();$('phUndo').disabled=false}
+$('phUndo').onclick=()=>{const u=undo.pop();if(!u)return;const l=u.l;if(!L.includes(l)){L.push(l)}l.man.set(u.man);const tc=l.tol!==u.p.tol;Object.assign(l,u.p);if(tc)autoMask(l);compose(l);sel=L.indexOf(l);ui();size()};
+for(const[id,o,,set,fmt]of sliders){const el=$(id);el.addEventListener('pointerdown',snap);el.addEventListener('keydown',snap);el.addEventListener('input',()=>{const l=L[sel];if(!l)return;set(l,+el.value);$(o).textContent=fmt(+el.value);draw()})}
+$('phBrush').oninput=()=>{$('oBrush').textContent=$('phBrush').value+'px'};
+$('phFlip').onclick=()=>{snap();L[sel].flip=!L[sel].flip;draw()};
+$('phUp').onclick=()=>{if(sel<L.length-1){[L[sel],L[sel+1]]=[L[sel+1],L[sel]];sel++;ui();draw()}};
+$('phDown').onclick=()=>{if(sel>0){[L[sel],L[sel-1]]=[L[sel-1],L[sel]];sel--;ui();draw()}};
+$('phDel').onclick=()=>{snap();L.splice(sel,1);sel=L.length-1;ui();size()};
+$('phClear').onclick=()=>{person=null;L=[];sel=-1;undo=[];ui();size()};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.layer){sel=+b.dataset.layer;ui();draw()}
+ if(b.dataset.mode){mode=b.dataset.mode;cv.style.cursor=mode==='move'?'grab':mode==='wand'?'crosshair':'none';ui();draw()}});
+
+/* ---- files ---- */
+async function setPerson(f){try{person=toCanvas(await loadImg(f),MAXP);
+ L.forEach(l=>{const[py,pw]=PRESET[l.type];l.s0=l.s=PW()*pw/l.w;l.x=PW()/2;l.y=PH()*py});ui();size()}catch(e){alert0('No se pudo abrir esa imagen.')}}
+async function addGarments(files){for(const f of files){try{L.push(makeLayer(toCanvas(await loadImg(f),MAXG),$('gType').value));sel=L.length-1}catch(e){alert0('No se pudo abrir una de las imágenes.')}}mode='move';ui();size()}
+function alert0(t){$('phModeHint').textContent=t}
+$('phPick1').onclick=$('phPick2').onclick=()=>$('inPerson').click();
+$('phAdd').onclick=()=>$('inGarment').click();
+$('inPerson').onchange=e=>{if(e.target.files[0])setPerson(e.target.files[0]);e.target.value=''};
+$('inGarment').onchange=e=>{if(e.target.files.length)addGarments([...e.target.files]);e.target.value=''};
+stage.addEventListener('dragover',e=>{e.preventDefault();stage.classList.add('drag')});
+stage.addEventListener('dragleave',()=>stage.classList.remove('drag'));
+stage.addEventListener('drop',e=>{e.preventDefault();stage.classList.remove('drag');const fs=[...e.dataTransfer.files].filter(f=>f.type.startsWith('image/'));if(!fs.length)return;if(!person){setPerson(fs.shift())}if(fs.length)addGarments(fs)});
+
+/* ---- pointer ---- */
+const P=new Map();let drag=null,pinch=null,cursor=null;
+const toPhoto=e=>{const r=cv.getBoundingClientRect(),k=K/dpr;return[(e.clientX-r.left)/k,(e.clientY-r.top)/k]};
+function local(l,px,py){const a=-l.r*Math.PI/180,dx=px-l.x,dy=py-l.y;const rx=dx*Math.cos(a)-dy*Math.sin(a),ry=dx*Math.sin(a)+dy*Math.cos(a);return[rx/(l.s*l.sx*(l.flip?-1:1))+l.w/2,ry/(l.s*l.sy)+l.h/2]}
+function hit(px,py){for(let i=L.length-1;i>=0;i--){const l=L[i],[u,v]=local(l,px,py),x=u|0,y=v|0;if(x>=0&&y>=0&&x<l.w&&y<l.h&&l.cur.data[(y*l.w+x)*4+3]>30)return i}return -1}
+function inBox(l,px,py){const[u,v]=local(l,px,py);return u>=0&&v>=0&&u<l.w&&v<l.h}
+function brushAt(px,py){const l=L[sel];if(!l)return;const[u,v]=local(l,px,py),rad=+$('phBrush').value/2/(K/dpr)/(l.s*Math.min(l.sx,l.sy)),val=mode==='erase'?-1:1;
+ const x0=Math.max(0,u-rad|0),x1=Math.min(l.w-1,u+rad|0),y0=Math.max(0,v-rad|0),y1=Math.min(l.h-1,v+rad|0);
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if((x-u)**2+(y-v)**2<=rad*rad)l.man[y*l.w+x]=val;compose(l);draw()}
+function wandAt(px,py){const l=L[sel];if(!l)return;const[u,v]=local(l,px,py),x=u|0,y=v|0;if(x<0||y<0||x>=l.w||y>=l.h)return;snap();
+ const p=y*l.w+x,d=l.src.data,ref=[d[p*4],d[p*4+1],d[p*4+2]],tmp=new Int8Array(l.w*l.h);flood(d,l.w,l.h,[p],ref,Math.max(24,l.tol||42),tmp,1);
+ for(let i=0;i<tmp.length;i++)if(tmp[i])l.man[i]=-1;compose(l);draw()}
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const p=toPhoto(e);P.set(e.pointerId,p);
+ if(P.size===2&&L[sel]){const[a,b]=[...P.values()],l=L[sel];pinch={d:Math.hypot(b[0]-a[0],b[1]-a[1]),ang:Math.atan2(b[1]-a[1],b[0]-a[0]),s:l.s,r:l.r};drag=null;return}
+ if(mode==='move'){let i=hit(p[0],p[1]);if(i<0&&L[sel]&&inBox(L[sel],p[0],p[1]))i=sel;if(i>=0){if(i!==sel){sel=i;ui()}snap();drag={dx:L[sel].x-p[0],dy:L[sel].y-p[1]};cv.style.cursor='grabbing'}draw()}
+ else if(mode==='wand')wandAt(p[0],p[1]);
+ else{snap();drag={brush:1};brushAt(p[0],p[1])}});
+cv.addEventListener('pointermove',e=>{const p=toPhoto(e);const r=cv.getBoundingClientRect();cursor=[e.clientX-r.left,e.clientY-r.top];
+ if(P.has(e.pointerId))P.set(e.pointerId,p);
+ if(pinch&&P.size===2){const[a,b]=[...P.values()],l=L[sel];l.s=pinch.s*Math.hypot(b[0]-a[0],b[1]-a[1])/pinch.d;l.r=pinch.r+(Math.atan2(b[1]-a[1],b[0]-a[0])-pinch.ang)*180/Math.PI;draw();return}
+ if(drag&&drag.brush)brushAt(p[0],p[1]);else if(drag){L[sel].x=p[0]+drag.dx;L[sel].y=p[1]+drag.dy;draw()}else if(mode!=='move')draw()});
+const up=e=>{P.delete(e.pointerId);if(P.size<2&&pinch){pinch=null;ui()}if(!P.size){if(drag&&!drag.brush)cv.style.cursor=mode==='move'?'grab':cv.style.cursor;drag=null;ui()}};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('pointerleave',()=>{cursor=null;draw()});
+cv.addEventListener('wheel',e=>{const l=L[sel];if(!l)return;e.preventDefault();l.s*=e.deltaY<0?1.05:1/1.05;ui();draw()},{passive:false});
+const ro=new ResizeObserver(()=>size());ro.observe(stage);
+
+/* ---- save ---- */
+let dl=null;window.claude?.use?.('downloads').then(d=>{dl=d}).catch(()=>{});
+$('phSave').onclick=async()=>{if(!person)return;const c=document.createElement('canvas');c.width=PW();c.height=PH();paint(c.getContext('2d'),1,false);
+ const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));if(!blob)return;
+ if(dl){try{await dl.save({filename:'mi-look.jpg',data:blob});return}catch(e){if(e&&e.code==='declined')return}}
+ const u=URL.createObjectURL(blob);$('phImg').src=u;$('phDlgP').textContent='Mantén pulsada la imagen (o clic derecho) para guardarla o compartirla.';$('phDlg').showModal()};
+$('phDlgClose').onclick=()=>$('phDlg').close();
+ui();size();
 }
 </script>
 </body>
