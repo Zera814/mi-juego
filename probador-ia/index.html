@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probador con IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#170d12);--ink:light-dark(#1d1a1c,#f6eef1);--soft:light-dark(#6b5d63,#bfaeb5);--panel:light-dark(#fbf3f5,#22151b);--line:light-dark(#ead8de,#3a2730);--chip:light-dark(#fff,#2a1a21);--hot:#c81d63}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--hot);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;justify-content:space-between}
+header h1{font-size:clamp(32px,5vw,48px)}
+header p{margin:0;max-width:56ch;opacity:.92}
+main .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(16px,3vw,36px);align-items:start}
+@media(max-width:860px){main .wrap{grid-template-columns:minmax(0,1fr)}}
+section.box{border-top:1.5px solid var(--line);padding-top:14px;margin-bottom:18px}
+section.box:first-child{border-top:0;padding-top:0}
+h2{font-size:24px;margin-bottom:10px}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--chip);cursor:pointer}
+button:hover{border-color:var(--hot)}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.pri{background:var(--hot);border-color:var(--hot);color:#fff;font-weight:700}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+input,select,textarea{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--chip);padding:8px 12px;width:100%}
+textarea{min-height:76px;resize:vertical}
+label.l{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.hint{font-size:14px;color:var(--soft);margin:6px 0 0}
+.hint a{color:var(--hot)}
+.drop{border:2px dashed var(--line);border-radius:18px;padding:12px;display:flex;gap:12px;align-items:center;cursor:pointer;background:var(--panel)}
+.drop.over{border-color:var(--hot)}
+.drop img{width:84px;height:104px;object-fit:cover;border-radius:12px;background:#fff}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.thumb{position:relative;width:84px}
+.thumb img{width:84px;height:84px;object-fit:contain;background:#fff;border-radius:12px;border:1.5px solid var(--line)}
+.thumb button{position:absolute;top:-8px;right:-8px;min-height:30px;width:30px;padding:0;font-size:16px;line-height:1}
+.thumb select{min-height:32px;padding:2px 4px;font-size:13px;margin-top:4px}
+.stage{background:var(--panel);border-radius:22px;padding:14px;position:sticky;top:16px}
+@media(max-width:860px){.stage{position:static}}
+.view{display:grid;place-items:center;min-height:420px;border-radius:14px;overflow:hidden;background:light-dark(#efe4e8,#2a1a21);position:relative}
+.view img{max-width:100%;max-height:72vh;display:block}
+.empty{text-align:center;padding:24px;max-width:36ch;color:var(--soft)}
+.empty h3{font-size:28px;color:var(--ink);margin-bottom:8px}
+.busy{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--panel) 80%,transparent);font-weight:700;text-align:center}
+.busy[hidden]{display:none}
+.spin{width:44px;height:44px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--hot);margin:0 auto 10px}
+@media(prefers-reduced-motion:no-preference){.spin{animation:s 1s linear infinite}}
+@keyframes s{to{transform:rotate(360deg)}}
+.err{background:light-dark(#fde8ee,#3a1622);border-left:4px solid var(--hot);padding:10px 12px;border-radius:8px;margin-top:10px;font-size:15px}
+.err[hidden]{display:none}
+.hist{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px;scroll-snap-type:x mandatory}
+.hist button{flex:none;width:72px;height:90px;padding:0;border-radius:12px;overflow:hidden;scroll-snap-align:start}
+.hist button.on{box-shadow:0 0 0 3px var(--hot)}
+.hist img{width:100%;height:100%;object-fit:cover;display:block}
+.ok{color:var(--soft);font-size:14px}
+footer{color:var(--soft);font-size:14px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Probador con IA</h1>
+  <p>Sube tu foto y la de una prenda: Gemini te devuelve la foto con la ropa puesta. También puede cambiarte el peinado, agregar accesorios o cambiar el lugar.</p>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <div>
+    <section class="box">
+      <h2>1. Tu clave de Gemini</h2>
+      <input id="key" type="password" autocomplete="off" placeholder="Pega aquí tu API key" aria-label="API key de Gemini">
+      <div class="row" style="margin-top:8px">
+        <label class="row" style="gap:6px;font-size:14px"><input id="remember" type="checkbox" style="width:20px;min-height:20px"> Recordarla en este dispositivo</label>
+        <button id="check">Comprobar</button>
+      </div>
+      <label class="l" for="model">Modelo</label>
+      <select id="model"><option value="gemini-2.5-flash-image">gemini-2.5-flash-image</option></select>
+      <p class="hint" id="keyMsg">Consíguela gratis en <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. La clave solo se guarda en tu navegador y solo se envía a Google.</p>
+    </section>
+
+    <section class="box">
+      <h2>2. La persona</h2>
+      <div class="drop" id="dropP" tabindex="0" role="button" aria-label="Subir foto de la persona">
+        <img id="pImg" alt="" hidden>
+        <div><b id="pTitle">Subir foto</b><div class="hint">De frente, cuerpo entero o medio cuerpo, con buena luz.</div></div>
+      </div>
+      <input type="file" id="inP" accept="image/*" hidden>
+    </section>
+
+    <section class="box">
+      <h2>3. Prendas y accesorios</h2>
+      <div class="drop" id="dropG" tabindex="0" role="button" aria-label="Añadir fotos de prendas">
+        <div><b>Añadir fotos</b><div class="hint">Camisa, pantalón, vestido, zapatos, bolso… puedes subir varias.</div></div>
+      </div>
+      <input type="file" id="inG" accept="image/*" multiple hidden>
+      <div class="thumbs" id="thumbs"></div>
+    </section>
+
+    <section class="box">
+      <h2>4. Extras (opcional)</h2>
+      <label class="l">Peinado</label>
+      <div class="chips" id="hair"></div>
+      <label class="l">Lugar</label>
+      <div class="chips" id="place"></div>
+      <label class="l" for="extra">Algo más</label>
+      <textarea id="extra" placeholder="Ej.: camisa por fuera del pantalón, mangas recogidas, aretes dorados pequeños"></textarea>
+    </section>
+
+    <div class="row">
+      <button class="pri" id="go" style="flex:1">Ponerme el look</button>
+    </div>
+    <div class="err" id="err" hidden></div>
+    <p class="hint">Cada imagen cuesta unos 3–5 centavos de dólar con una clave de pago; con la capa gratis de Google (si tu cuenta la tiene) hay un límite diario.</p>
+  </div>
+
+  <div class="stage">
+    <div class="view" id="view">
+      <div class="empty" id="empty"><h3>Aquí aparece tu look</h3>Sube tu foto y al menos una prenda, o elige un peinado, y toca “Ponerme el look”.</div>
+      <img id="out" alt="Resultado generado" hidden>
+      <div class="busy" id="busy" hidden><div><div class="spin"></div><span id="busyT">Generando…</span></div></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button id="cmp" disabled>Ver original</button>
+      <button id="dl" disabled>Descargar</button>
+      <button id="base" disabled>Usar como nueva foto base</button>
+      <button id="again" disabled>Otra versión</button>
+    </div>
+    <p class="ok" id="note"></p>
+    <div class="hist" id="hist" aria-label="Resultados de esta sesión"></div>
+  </div>
+</div></main>
+
+<footer class="band"><div class="wrap">Tus fotos se envían solo a Google (API de Gemini) para generar la imagen; esta página no las guarda. Con la capa gratuita, Google puede usar lo que envías para mejorar sus productos: revisa sus condiciones si te importa.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const HAIR=[['','Sin cambio'],['long loose waves','Suelto ondulado'],['sleek straight long hair','Liso largo'],['high ponytail','Coleta alta'],['messy bun','Moño despeinado'],['elegant low chignon updo','Recogido elegante'],['chin-length bob','Bob corto'],['two braids','Trenzas'],['voluminous curls','Rizos']];
+const PLACE=[['','Mismo lugar'],['a bright modern office','Oficina'],['an elegant wedding garden at golden hour','Boda'],['a sunny beach','Playa'],['a stylish restaurant at night','Cena'],['a city street in daylight','Calle'],['a plain light studio background','Estudio']];
+const KINDS=[['top','Arriba'],['bottom','Abajo'],['dress','Vestido'],['outerwear','Chaqueta'],['shoes','Zapatos'],['accessory','Accesorio']];
+let person=null,orig=null,garments=[],hair='',place='',results=[],cur=-1,showOrig=false,busy=false;
+
+/* key */
+try{const k=localStorage.getItem('gem-key');if(k){$('key').value=k;$('remember').checked=true}const m=localStorage.getItem('gem-model');if(m)setModels([m],m)}catch(e){}
+function saveKey(){try{if($('remember').checked)localStorage.setItem('gem-key',$('key').value.trim());else localStorage.removeItem('gem-key')}catch(e){}}
+$('remember').onchange=saveKey;$('key').onchange=saveKey;
+$('model').onchange=()=>{try{localStorage.setItem('gem-model',$('model').value)}catch(e){}};
+function setModels(list,pick){$('model').innerHTML=list.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');if(pick)$('model').value=pick}
+$('check').onclick=async()=>{const k=$('key').value.trim();if(!k){$('keyMsg').textContent='Primero pega tu clave.';return}
+ $('keyMsg').textContent='Comprobando…';
+ try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000',{headers:{'x-goog-api-key':k}});const j=await r.json();
+  if(!r.ok)throw new Error(j.error?.message||r.status);
+  const names=(j.models||[]).filter(m=>/image/i.test(m.name)&&(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/',''));
+  if(!names.length){$('keyMsg').textContent='La clave funciona, pero no encontré modelos de imagen disponibles para tu cuenta.';return}
+  const rank=n=>(/preview|exp/.test(n)?0:2)+(/flash/.test(n)?1:0)+parseFloat((n.match(/(\d+(\.\d+)?)/)||[0,0])[1])*10;
+  names.sort((a,b)=>rank(b)-rank(a));setModels(names,names[0]);$('model').onchange();
+  $('keyMsg').textContent=`Clave correcta. ${names.length} modelo(s) de imagen disponibles; elegí el más nuevo, “${names[0]}” (puedes cambiarlo).`;saveKey()}
+ catch(e){$('keyMsg').textContent='No funcionó: '+e.message}};
+
+/* images */
+function loadFile(f,max=1536){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.9))};i.onerror=()=>{URL.revokeObjectURL(u);rej()};i.src=u})}
+function setPerson(url,keepOrig){person=url;if(!keepOrig)orig=url;$('pImg').src=url;$('pImg').hidden=false;$('pTitle').textContent='Cambiar foto';ready()}
+async function onP(files){if(!files[0])return;try{setPerson(await loadFile(files[0]))}catch(e){fail('No se pudo abrir esa imagen.')}}
+async function onG(files){for(const f of files){try{garments.push({url:await loadFile(f,1024),kind:'top'})}catch(e){fail('No se pudo abrir una de las imágenes.')}}thumbs();ready()}
+function thumbs(){$('thumbs').innerHTML=garments.map((g,i)=>`<div class="thumb"><img src="${g.url}" alt="Prenda ${i+1}"><button data-rm="${i}" aria-label="Quitar prenda ${i+1}">×</button><select data-kind="${i}" aria-label="Tipo de prenda ${i+1}">${KINDS.map(([k,n])=>`<option value="${k}"${g.kind===k?' selected':''}>${n}</option>`).join('')}</select></div>`).join('')}
+$('thumbs').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){garments.splice(+b.dataset.rm,1);thumbs();ready()}});
+$('thumbs').addEventListener('change',e=>{const s=e.target.closest('[data-kind]');if(s)garments[+s.dataset.kind].kind=s.value});
+for(const[d,inp,fn]of[['dropP','inP',onP],['dropG','inG',onG]]){const el=$(d);
+ el.onclick=()=>$(inp).click();el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$(inp).click()}};
+ $(inp).onchange=e=>{fn([...e.target.files]);e.target.value=''};
+ el.ondragover=e=>{e.preventDefault();el.classList.add('over')};el.ondragleave=()=>el.classList.remove('over');
+ el.ondrop=e=>{e.preventDefault();el.classList.remove('over');fn([...e.dataTransfer.files].filter(f=>f.type.startsWith('image/')))}}
+
+/* chips */
+function chips(id,list,get,set){const r=()=>{$(id).innerHTML=list.map(([v,n])=>`<button class="${get()===v?'on':''}" data-v="${esc(v)}" aria-pressed="${get()===v}">${n}</button>`).join('')};$(id).onclick=e=>{const b=e.target.closest('button');if(b){set(b.dataset.v);r();ready()}};r()}
+chips('hair',HAIR,()=>hair,v=>hair=v);chips('place',PLACE,()=>place,v=>place=v);
+
+function ready(){$('go').disabled=busy||!person||!(garments.length||hair||place||$('extra').value.trim())}
+$('extra').oninput=ready;
+
+/* prompt */
+function prompt(){
+ const lines=['You are a virtual fitting room. Image 1 is a photo of a real person.'];
+ garments.forEach((g,i)=>lines.push(`Image ${i+2} shows a ${g.kind==='accessory'?'fashion accessory':g.kind==='outerwear'?'jacket or coat':g.kind} that the person must wear.`));
+ lines.push('Create a new photorealistic photo of the SAME person from image 1:');
+ lines.push('- Keep exactly the same face, identity, skin tone, body shape, pose, hands, phone and framing.');
+ if(garments.length)lines.push('- Dress the person in the garment(s) shown, replacing only the clothing they cover. Keep each garment\'s exact color, fabric, pattern, logos, neckline, sleeve length and fit, adapted naturally to the body with realistic folds, shadows and lighting that match the photo.');
+ if(hair)lines.push(`- Change the hairstyle to: ${hair}, keeping the same hair color.`);else lines.push('- Keep the same hairstyle.');
+ if(place)lines.push(`- Place the person in ${place}, with matching light.`);else lines.push('- Keep the same background.');
+ const x=$('extra').value.trim();if(x)lines.push('- Extra instructions from the user (in Spanish): '+x);
+ lines.push('Return one image only.');
+ return lines.join('\n');
+}
+const part=url=>{const[h,d]=url.split(',');return{inline_data:{mime_type:h.match(/data:(.*?);/)[1],data:d}}};
+
+/* generate */
+let timer=0;
+async function generate(){
+ const key=$('key').value.trim();if(!key){fail('Falta tu clave de Gemini (paso 1).');$('key').focus();return}
+ busy=true;ready();$('err').hidden=true;$('busy').hidden=false;const t0=Date.now();
+ timer=setInterval(()=>$('busyT').textContent=`Generando… ${Math.round((Date.now()-t0)/1000)} s`,500);
+ try{
+  const body={contents:[{role:'user',parts:[{text:prompt()},part(person),...garments.map(g=>part(g.url))]}],generationConfig:{responseModalities:['TEXT','IMAGE']}};
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent($('model').value)}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const m=j.error?.message||('Error '+r.status);
+   if(r.status===429)throw new Error('Llegaste al límite de tu cuenta por ahora (o la capa gratis no incluye este modelo). Espera un rato o activa la facturación en Google AI Studio. Detalle: '+m);
+   if(r.status===400&&/API key/i.test(m))throw new Error('La clave no es válida. Revísala en el paso 1.');
+   if(r.status===404)throw new Error('Ese modelo no está disponible. Toca “Comprobar” en el paso 1 para elegir uno que sí. Detalle: '+m);
+   throw new Error(m)}
+  const parts=j.candidates?.[0]?.content?.parts||[];const img=parts.find(p=>p.inlineData||p.inline_data);
+  if(!img){const txt=parts.map(p=>p.text).filter(Boolean).join(' ');const why=j.candidates?.[0]?.finishReason||j.promptFeedback?.blockReason||'';throw new Error('Gemini no devolvió imagen'+(why?` (${why})`:'')+(txt?': '+txt:'. Prueba de nuevo o con otra foto.'))}
+  const d=img.inlineData||img.inline_data;const url=`data:${d.mimeType||d.mime_type||'image/png'};base64,${d.data}`;
+  results.push({url,src:person});cur=results.length-1;showOrig=false;show();
+  $('note').textContent=`Listo en ${Math.round((Date.now()-t0)/1000)} s con ${$('model').value}.`;
+ }catch(e){fail(e.message==='Failed to fetch'?'No hay conexión con Google. Revisa tu internet.':e.message)}
+ finally{clearInterval(timer);busy=false;$('busy').hidden=true;$('busyT').textContent='Generando…';ready()}
+}
+function fail(m){$('err').textContent=m;$('err').hidden=false}
+$('go').onclick=generate;
+$('again').onclick=()=>{if(results[cur]){setPerson(results[cur].src,true);generate()}};
+
+/* result view */
+function show(){const r=results[cur];$('empty').hidden=!!r;$('out').hidden=!r;
+ if(r)$('out').src=showOrig?r.src:r.url;
+ for(const b of['cmp','dl','base','again'])$(b).disabled=!r;
+ $('cmp').textContent=showOrig?'Ver resultado':'Ver original';
+ $('hist').innerHTML=results.map((x,i)=>`<button class="${i===cur?'on':''}" data-h="${i}" aria-label="Resultado ${i+1}"><img src="${x.url}" alt=""></button>`).join('')}
+$('hist').onclick=e=>{const b=e.target.closest('[data-h]');if(b){cur=+b.dataset.h;showOrig=false;show()}};
+$('cmp').onclick=()=>{showOrig=!showOrig;show()};
+$('base').onclick=()=>{setPerson(results[cur].url,true);garments=[];thumbs();hair='';place='';chips('hair',HAIR,()=>hair,v=>hair=v);chips('place',PLACE,()=>place,v=>place=v);$('note').textContent='Ahora esta imagen es tu foto base: añade otra prenda o un peinado encima.';ready()};
+$('dl').onclick=()=>{const a=document.createElement('a');a.href=results[cur].url;a.download=`mi-look-${cur+1}.png`;document.body.appendChild(a);a.click();a.remove()};
+ready();
+}
+</script>
+</body>
+</html>

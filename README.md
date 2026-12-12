@@ -10,3 +10,7 @@
 - "Style me" builds an outfit for an occasion (work, interview, wedding guest, gala, date, party, brunch, travel, beach, workout) with dress-code tips
 - Save looks to dated events; the next upcoming one is highlighted
 - Undo/redo, saved in the browser, backup/restore code
+
+## Probador con IA
+
+`probador-ia/index.html`: sube tu foto y fotos de prendas, y Gemini genera la foto con la ropa puesta (también peinado, accesorios y lugar). Un solo archivo: ábrelo en el navegador y pega tu API key de Gemini (https://aistudio.google.com/apikey). La clave y las fotos van solo de tu navegador a Google.
