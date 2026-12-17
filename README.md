@@ -23,6 +23,9 @@ Todo se procesa y se guarda en el navegador; las fotos no se suben a ningún sit
 - **Versión realista (IA)**: en la web pasa tus prendas al probador con Gemini.
 - **En varios dispositivos**: abierta en Claude con tu cuenta, guarda todo en tu espacio privado.
 - **Instalable** en el teléfono desde la web (GitHub Pages), y funciona sin conexión.
+- **3 ideas**: «Vísteme» propone tres looks lado a lado; el que eliges (y los looks que guardas o te pones) le enseña a la app tus gustos.
+- **Tu clóset en números**: cuántas veces usaste cada prenda, lo que nunca te pones, colores, combinaciones posibles, precio opcional y costo por puesta, y qué prenda te falta.
+- **Maleta de viaje**: con días, clima y actividades arma una cápsula que combina entre sí, una lista para marcar y un look por día.
 
 ## Probador con IA
 

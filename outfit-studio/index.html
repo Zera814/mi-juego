@@ -191,6 +191,30 @@ header button{background:transparent;color:#fff;border-color:rgba(255,255,255,.7
 .lkrow{display:grid;grid-template-columns:60px minmax(0,1fr);gap:10px;align-items:start;background:var(--chip);border-radius:14px;padding:8px}
 .lkrow svg{width:60px;height:auto;border-radius:10px;background:var(--panel)}
 .lkrow small{display:block;color:var(--soft);font-size:13px;margin-bottom:6px}
+.stats{background:var(--panel);border-radius:18px;padding:12px 16px;margin-bottom:14px}
+.stats summary{font:22px "DM Serif Display",Georgia,serif;cursor:pointer;min-height:32px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:10px}
+.kpis div{background:var(--chip);border-radius:14px;padding:8px 10px;display:grid}
+.kpis b{font:28px "DM Serif Display",Georgia,serif;line-height:1.1}.kpis span{font-size:13px;color:var(--soft);line-height:1.25}
+.cbar{display:flex;height:18px;border-radius:999px;overflow:hidden;border:1.5px solid var(--line)}
+.cleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--soft);margin-top:6px}.cleg span{display:inline-flex;gap:5px;align-items:center}
+.cleg i{width:10px;height:10px;border-radius:50%;display:inline-block;border:1px solid var(--line)}
+label.price{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--soft)}
+label.price input{min-height:34px;font-size:14px;padding:2px 8px;width:100%}
+.tform{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:10px}
+.tform label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.tgrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:18px;align-items:start}
+@media(max-width:700px){.tgrid{grid-template-columns:minmax(0,1fr)}}
+label.tl{min-height:36px;display:flex}
+label.tl small{color:var(--soft)}
+.tdays{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.tday{display:grid;gap:2px;text-align:center}.tday .im{padding:0;border:1.5px solid var(--line);border-radius:12px;min-height:0;overflow:hidden;background:var(--panel)}
+.tday svg{display:block;width:100%;height:auto}.tday small{color:var(--soft);font-size:12px}
+.ideas{padding:0 12px 14px}
+.ideas-h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:8px}.ideas-h span{font-size:13px;color:var(--soft)}
+.ideas-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.idea{display:grid;gap:6px}.idea .im{padding:0;border:1.5px solid var(--line);border-radius:14px;min-height:0;overflow:hidden;background:var(--bg)}
+.idea svg{display:block;width:100%;height:auto}.idea .pri{min-height:40px}
 .lkrow .row button{min-height:36px;padding:0 10px;font-size:13px}
 
 </style>
@@ -213,9 +237,11 @@ header button{background:transparent;color:#fff;border-color:rgba(255,255,255,.7
       <button id="redo">Rehacer</button>
       <select id="mood" aria-label="Ocasión para las ideas"></select>
       <button id="inspire" class="pri">Vísteme</button>
+      <button id="ideasBtn">3 ideas</button>
       <label class="chk"><input type="checkbox" id="onlyMine"> Solo mi ropa</label>
       <label class="chk"><input type="checkbox" id="myColors" checked> Mis colores</label>
     </div>
+    <div class="ideas" id="ideas" hidden aria-live="polite"></div>
   </section>
 
   <section aria-label="Armario">
@@ -408,6 +434,21 @@ header button{background:transparent;color:#fff;border-color:rgba(255,255,255,.7
   </div>
 </dialog>
 
+<dialog id="tripDlg" class="big" aria-labelledby="tripT">
+  <div class="dh"><h3 id="tripT">Armar maleta de viaje</h3><button id="tripX">Cerrar</button></div>
+  <div style="padding:18px">
+    <div class="tform">
+      <label>Destino<input id="tripDest" maxlength="40" placeholder="Ej.: Cartagena"></label>
+      <label>Días<input id="tripDays" type="number" min="1" max="14" value="4"></label>
+    </div>
+    <div class="lbl">Clima</div><div class="chips" id="tripClima"></div>
+    <div class="lbl">Qué vas a hacer (elige varias)</div><div class="chips" id="tripActs"></div>
+    <div class="row" style="margin-top:10px"><label class="chk"><input type="checkbox" id="tripMine"> Usar mi clóset primero</label><button class="pri" id="tripGo">Armar maleta</button></div>
+    <p class="hint">Arma una cápsula pequeña que combina entre sí, en tus colores, y un look para cada día. El primer y el último día son de viaje.</p>
+    <div id="tripOut"></div>
+  </div>
+</dialog>
+
 <dialog id="realDlg">
   <h3 style="font-size:24px;margin-bottom:10px">Versión realista con IA</h3>
   <p style="margin-top:0">El probador realista usa Gemini con tu propia clave, y desde aquí no se puede conectar con Google. Ábrelo en la versión web (GitHub Pages) y sube estas prendas:</p>
@@ -465,7 +506,7 @@ const CNAMES=[['negro','#1d1a1c'],['blanco','#f5f3ee'],['marfil','#ece3cf'],['gr
 const colorName=h=>near(h,CNAMES)[0];
 /* colour adjective agreeing with the garment noun: "blusa blanca", "tenis negros" */
 function colorFor(noun,h){let c=colorName(h);const w=noun.trim().split(/\s+/)[0].toLowerCase(),pl=/s$/.test(w),fem=/as?$/.test(w);
- if(c.includes(' ')||['camel','beige','marfil','café','vino','mostaza','turquesa','terracota','lila','fucsia','coral','denim'].includes(c))return c;
+ if(c.includes(' ')||['camel','beige','marfil','café','vino','chocolate','naranja','mostaza','turquesa','terracota','lila','fucsia','coral','denim'].includes(c))return c;
  if(/o$/.test(c)&&!['café'].includes(c)){if(fem)c=c.slice(0,-1)+'a';if(pl)c+='s'}
  else if(pl){if(/[lrsz]$/.test(c))c+='es';else if(/e$/.test(c)&&c!=='beige')c+='s'}
  return c}
@@ -682,21 +723,22 @@ function samples(){
  const y=new Date().getFullYear();
  return[{id:'s1',name:'Brunch del fin de semana',date:addDays(3),time:'10:30',type:'brunch',look:b,sample:1},{id:'s2',name:'Cena de cumpleaños',date:addDays(9),time:'20:00',type:'date',look:a,sample:1},{id:'s3',name:'Gala de fin de año',date:`${y}-12-31`>=today()?`${y}-12-31`:`${y+1}-12-31`,time:'21:00',type:'gala',look:c,sample:1}];
 }
-let st,events,CLOSET=[],LOOKS=[],WORN=[],DELETED=[],UPDATED=0,hist=[],fut=[],tab='clothes',focus='top',gFocus='top',closetFilter='all',TMP=null,calMonth=null,calDay=null;
+let PREFS={t:{},c:{},i:{}},TRIP=null,IDEAS=null,st,events,CLOSET=[],LOOKS=[],WORN=[],DELETED=[],UPDATED=0,hist=[],fut=[],tab='clothes',focus='top',gFocus='top',closetFilter='all',TMP=null,calMonth=null,calDay=null;
 function fixState(){st=Object.assign(clone(DEF),st||{});st.me=Object.assign(clone(DEF.me),st.me||{});for(const k of SL)st[k]=Object.assign({id:'none',c:'#1d1a1c',p:'solid'},st[k]||{});st.acc=st.acc||{}}
 function load(d){
  let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  const src=d&&d.st?d:saved;st=src?.st;fixState();
  events=Array.isArray(src?.events)?src.events:samples();
  if(src?.tab)tab=src.tab;
+ PREFS=src?.prefs&&typeof src.prefs==='object'?Object.assign({t:{},c:{},i:{}},src.prefs):{t:{},c:{},i:{}};TRIP=src?.trip||null;
  LOOKS=Array.isArray(src?.looks)?src.looks:[];WORN=Array.isArray(src?.worn)?src.worn:[];DELETED=Array.isArray(src?.deleted)?src.deleted:[];UPDATED=+src?.updated||0;
  let cl=null;try{cl=JSON.parse(localStorage.getItem(KEYC)||'null')}catch(e){}
  CLOSET=Array.isArray(d?.closet)?d.closet:Array.isArray(cl)?cl:[];
 }
 let closetErr='';
-function save(local){if(!local){UPDATED=Date.now();syncSoon()}try{localStorage.setItem(KEY,JSON.stringify({st,events,tab,looks:LOOKS,worn:WORN,deleted:DELETED,updated:UPDATED}))}catch(e){}}
+function save(local){if(!local){UPDATED=Date.now();syncSoon()}try{localStorage.setItem(KEY,JSON.stringify({st,events,tab,looks:LOOKS,worn:WORN,deleted:DELETED,updated:UPDATED,prefs:PREFS,trip:TRIP}))}catch(e){}}
 function saveCloset(){try{localStorage.setItem(KEYC,JSON.stringify(CLOSET));closetErr='';return true}catch(e){closetErr='No queda espacio en este navegador para más prendas. Borra alguna o haz una copia de seguridad.';return false}}
-window.claude?.hot?.snapshot?.(()=>({st,events,tab,closet:CLOSET,looks:LOOKS,worn:WORN,deleted:DELETED,updated:UPDATED}));
+window.claude?.hot?.snapshot?.(()=>({st,events,tab,closet:CLOSET,looks:LOOKS,worn:WORN,deleted:DELETED,updated:UPDATED,prefs:PREFS,trip:TRIP}));
 function change(fn){hist.push(JSON.stringify(st));if(hist.length>60)hist.shift();fut=[];fn();save();render()}
 const cget=id=>id==='tmp'?TMP:CLOSET.find(x=>x.id===id);
 
@@ -817,12 +859,41 @@ function repeatNote(){
  return''}
 const isC=id=>typeof id==='string'&&id.startsWith('c:');
 
+/* how many times each closet piece shows up in the "I wore it" log */
+function wearCounts(){const n={};for(const w of WORN){const ids=new Set([...SL.map(k=>w.look[k]&&w.look[k].id),...Object.keys(w.look.acc||{})].filter(isC));for(const id of ids)n[id.slice(2)]=(n[id.slice(2)]||0)+1}return n}
+const money=v=>'$'+(Math.round(v*100)/100).toLocaleString('es',{maximumFractionDigits:2});
+function closetStats(){
+ if(!CLOSET.length)return'';
+ const n=wearCounts(),cnt=k=>CLOSET.filter(c=>c.slot===k).length,used=CLOSET.filter(c=>n[c.id]),never=CLOSET.filter(c=>!n[c.id]);
+ const top=[...used].sort((a,b)=>n[b.id]-n[a.id]).slice(0,3);
+ const combos=cnt('top')*Math.max(1,cnt('bottom'))*(cnt('bottom')?1:0)+cnt('dress');
+ const groups={};for(const c of CLOSET){const k=colorName(c.color);(groups[k]=groups[k]||{n:0,h:c.color}).n++}
+ const gl=Object.entries(groups).sort((a,b)=>b[1].n-a[1].n);
+ const good=CLOSET.filter(c=>suit(c.color,st.me)==='good').length;
+ const priced=CLOSET.filter(c=>c.price>0),value=priced.reduce((a,c)=>a+c.price,0),wears=priced.reduce((a,c)=>a+(n[c.id]||0),0);
+ const T=cnt('top'),B=cnt('bottom');
+ const tip=!cnt('shoes')&&CLOSET.length>=3?'Digitaliza tus zapatos favoritos: así “Solo mi ropa” arma looks completos.':
+  T&&!B?'Digitaliza una parte de abajo (unos jeans o un pantalón neutro) y cada parte de arriba se vuelve un look.':
+  T>=B*3&&B?`Tienes ${T} partes de arriba y ${B} de abajo. Una parte de abajo neutra (negra, denim o camel) te daría ${T} combinaciones más.`:
+  B>=T*2&&T?`Tienes más partes de abajo que de arriba. Una blusa o camisa en tus colores te daría ${B} combinaciones más.`:
+  never.length>=3?`Hay ${never.length} prendas que aún no te pones. Prueba “Solo mi ropa” en Vísteme para darles una oportunidad.`:'';
+ return`<details class="stats" open><summary>Tu clóset en números</summary>
+ <div class="kpis"><div><b>${CLOSET.length}</b><span>prenda${CLOSET.length===1?'':'s'}</span></div><div><b>${combos}</b><span>combinaciones arriba + abajo</span></div><div><b>${Math.round(good/CLOSET.length*100)}%</b><span>en tus colores</span></div>${priced.length?`<div><b>${wears?money(value/wears):'—'}</b><span>costo por puesta</span></div>`:''}</div>
+ <div class="lbl">Colores de tu clóset</div><div class="cbar" role="img" aria-label="${esc(gl.map(([k,v])=>k+' '+v.n).join(', '))}">${gl.map(([k,v])=>`<span style="flex:${v.n};background:${v.h}" title="${esc(k)}: ${v.n}"></span>`).join('')}</div>
+ <div class="cleg">${gl.slice(0,6).map(([k,v])=>`<span><i style="background:${v.h}"></i>${esc(k)} ${v.n}</span>`).join('')}</div>
+ ${top.length?`<div class="lbl">Lo que más usas</div><div class="chips">${top.map(c=>`<button data-cl="wear" data-id="${c.id}">${esc(c.name)} · ${n[c.id]}</button>`).join('')}</div>`:''}
+ ${never.length?`<div class="lbl">Aún sin estrenar en tu calendario (toca para ponértela)</div><div class="chips">${never.slice(0,8).map(c=>`<button data-cl="wear" data-id="${c.id}">${esc(c.name)}</button>`).join('')}${never.length>8?`<span class="hint" style="margin:0;align-self:center">y ${never.length-8} más</span>`:''}</div>`:''}
+ ${!WORN.length?'<p class="hint">Marca “Me lo puse hoy” en Mis looks y aquí verás qué usas más y qué nunca.</p>':''}
+ ${tip?`<div class="tip2">${esc(tip)}</div>`:''}</details>`}
+let WC={};
 function closetCard(it){
  const worn=it.slot==='acc'?!!st.acc['c:'+it.id]:st[it.slot]&&st[it.slot].id==='c:'+it.id;
  const forma=it.slot!=='acc'?`<select data-cl="tpl" data-id="${it.id}" aria-label="Forma">${CAT[it.slot].filter(x=>x[0]!=='none').map(([v,n])=>`<option value="${v}"${it.tpl===v?' selected':''}>${n}</option>`).join('')}</select>
  <select data-cl="mode" data-id="${it.id}" aria-label="Cómo se ve">${[['fit','Con su estampado'],['color','Color liso'],['sticker','Silueta real']].map(([v,n])=>`<option value="${v}"${it.mode===v?' selected':''}>${n}</option>`).join('')}</select>`:'';
+ const uses=(WC||{})[it.id]||0;
  return`<div class="ci ${worn?'on':''}"><button class="im" data-cl="wear" data-id="${it.id}" aria-label="${worn?'Quitar':'Ponerme'} ${esc(it.name)}"><img src="${it.cut}" alt=""></button>
- <b>${esc(it.name)}</b>${suitTag(it)}<small>${it.slot==='acc'?(ZONES[it.zone]||{}).n:SLOTN[it.slot]}</small>${forma}
+ <b>${esc(it.name)}</b>${suitTag(it)}<small>${it.slot==='acc'?(ZONES[it.zone]||{}).n:SLOTN[it.slot]} · ${uses?`usada ${uses} ${uses===1?'vez':'veces'}`:'sin usar aún'}${it.price>0?` · ${money(it.price/Math.max(1,uses))} por puesta`:''}</small>${forma}
+ <label class="price">Precio <input type="number" inputmode="decimal" min="0" step="any" data-cl="price" data-id="${it.id}" value="${it.price>0?it.price:''}" placeholder="opcional"></label>
  <div class="row"><button data-cl="wear" data-id="${it.id}">${worn?'Quitar':'Ponerme'}</button><button data-cl="del" data-id="${it.id}" aria-label="Borrar ${esc(it.name)}">Borrar</button></div></div>`;
 }
 function panel(){
@@ -835,9 +906,11 @@ function panel(){
   return ed+SECT.map(([k,n])=>{const mine=CLOSET.filter(c=>c.slot===k);return`<div class="sec"><h3>${n}<small>${k==='dress'?'reemplaza arriba y abajo':''}</small></h3><div class="chips">${CAT[k].map(([id,nm])=>`<button class="${st[k].id===id?'on':''} ${focus===k&&st[k].id===id&&id!=='none'?'focus':''}" data-act="wear" data-k="${k}" data-v="${id}" aria-pressed="${st[k].id===id}">${nm}</button>`).join('')}${mine.map(c=>`<button class="${st[k].id==='c:'+c.id?'on':''}" data-act="wear" data-k="${k}" data-v="c:${c.id}" aria-pressed="${st[k].id==='c:'+c.id}">★ ${esc(c.name)}</button>`).join('')}</div></div>`}).join('');
  }
  if(tab==='closet'){
+  WC=wearCounts();
   const F=[['all','Todo'],['top','Arriba'],['bottom','Abajo'],['dress','Vestidos'],['outer','Abrigos'],['shoes','Zapatos'],['acc','Accesorios']];
   const list=CLOSET.filter(c=>closetFilter==='all'||c.slot===closetFilter);
   return`${closetErr?`<p class="msg">${esc(closetErr)}</p>`:''}
+  ${closetStats()}
   <div class="row" style="margin-bottom:12px"><button class="pri" data-cl="new">+ Digitalizar una prenda</button><span class="hint" style="margin:0">${CLOSET.length} prenda${CLOSET.length===1?'':'s'} en tu clóset</span></div>
   ${CLOSET.length?chipRow(F,closetFilter,'data-cl="filter"')+'<div style="height:12px"></div>'+(list.length?`<div class="closet">${list.map(closetCard).join('')}</div>`:'<p class="hint">Nada en esta categoría todavía.</p>'):
   `<div class="empty-cl"><svg viewBox="0 0 90 70" aria-hidden="true"><path d="M45 8 a8 8 0 1 1 8 8 L45 26 L10 54 Q4 60 12 60 L78 60 Q86 60 80 54 L45 26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><b style="color:var(--ink)">Tu clóset está vacío</b><br>Tómale foto a una prenda tuya sobre un fondo liso y aparecerá aquí, lista para tu avatar.</div>`}`;
@@ -845,6 +918,7 @@ function panel(){
  if(tab==='looks')return`<div class="editor"><h3>Este look</h3><div class="row"><input id="lkName" maxlength="40" placeholder="Nombre, ej.: Oficina con blazer" aria-label="Nombre del look" style="flex:1 1 200px"><button class="pri" data-lk="save">Guardar look</button></div>
   <div class="row" style="margin-top:8px"><button data-lk="worn">Me lo puse hoy</button><button data-lk="png">Descargar imagen</button>${navigator.canShare?'<button data-lk="share">Compartir</button>':''}<button data-lk="real">Versión realista (IA)</button>${SAMPLE?`<button data-lk="ai" ${aiBusy?'disabled':''}>${aiBusy?'Pensando…':'Opinión de la estilista IA'}</button>`:''}</div>
   <p class="hint" id="lkMsg" role="status">${esc(lkMsg)}</p><div id="aiOut" class="aiout" ${aiText?'':'hidden'}>${esc(aiText)}</div></div>
+  <div class="editor trip-cta"><h3>¿Te vas de viaje?</h3><p style="margin:0 0 10px">Dime cuántos días, el clima y qué vas a hacer: te armo la maleta y un look por día.</p>${TRIP?`<p class="hint" style="margin:0 0 10px">Tu última maleta: ${esc(TRIP.form.dest||'viaje')}, ${TRIP.form.days} días · ${TRIP.list.filter(x=>x.done).length}/${TRIP.list.length} prendas empacadas.</p>`:''}<button class="pri" data-lk="trip">${TRIP?'Ver mi maleta':'Armar maleta'}</button></div>
   <div class="sec"><h3>Mis looks<small>${LOOKS.length?LOOKS.length+' guardado'+(LOOKS.length===1?'':'s'):''}</small></h3>${LOOKS.length?`<div class="looks">${LOOKS.map(l=>`<div class="lk"><button class="im" data-lk="wear" data-v="${l.id}" aria-label="Probar ${esc(l.name)}">${miniSvg(l.look)}</button><b>${esc(l.name)}</b> <div class="row"><button data-lk="dl" data-v="${l.id}" aria-label="Descargar ${esc(l.name)}">Imagen</button><button data-lk="del" data-v="${l.id}" aria-label="Borrar ${esc(l.name)}">Borrar</button></div></div>`).join('')}</div>`:'<p class="hint">Todavía no guardaste looks. Arma uno, ponle nombre arriba y toca “Guardar look”.</p>'}</div>
   <div class="sec"><h3>Calendario<small>toca un día</small></h3>${calendar()}</div>`;
  if(tab==='hair')return`<div class="sec"><h3>Peinado</h3>${chipRow(HAIR.map(h=>[h[0],h[1]]),st.hairdo,'data-act="hair"')}</div>
@@ -918,17 +992,17 @@ function wearCloset(id){
 
 /* ================= ideas ================= */
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-function inspire(k){
- const o=OCC[k],mine=$('onlyMine').checked,myc=$('myColors').checked,S=SEASONS[seasonOf(st.me)],bo=bodyOf(st.me);
+function fillLook(k,opt={}){
+ const o=OCC[k],mine=opt.mine??$('onlyMine').checked,myc=opt.myc??$('myColors').checked,S=SEASONS[seasonOf(st.me)],bo=bodyOf(st.me);
  /* own clothes: prefer the ones in your palette */
  const own=slot=>{const a=CLOSET.filter(c=>c.slot===slot);if(!myc||!a.length)return a;const g=a.filter(c=>suit(c.color,st.me)==='good');if(g.length&&Math.random()<.75)return g;const ok=a.filter(c=>suit(c.color,st.me)!=='avoid'||!FACE_NEAR(c));return ok.length?ok:a};
- const pickT=pool=>{const like=bo?pool.filter(x=>bo[4].includes(x)):[];return like.length&&Math.random()<.6?pick(like):pick(pool)};
- change(()=>{
+ const pickT=(pool,slot)=>{const like=bo?pool.filter(x=>bo[4].includes(x)):[];return wpick(like.length&&Math.random()<.6?like:pool,x=>PREFS.t[slot+':'+x])};
+ {
   let pal=o.pal.map(hex);
   if(myc){const keep=pal.filter(c=>suit(c,st.me)!=='avoid'),fav=S.pal.map(p=>p[1]).filter(c=>!(k==='wedding'&&lum(c)>.88));pal=keep.concat(fav,fav.filter(c=>keep.some(x=>cdist2(x,c)<90)));if(pal.length<3)pal=o.pal.map(hex)}
-  const c1=pick(pal);let c2=pick(pal);if(c2===c1)c2=pick(pal);
+  const pc=()=>wpick(pal,c=>PREFS.c[colorName(c)]);const c1=pc();let c2=pc();if(c2===c1)c2=pc();
   const pat=()=>Math.random()<.2&&k!=='interview'&&k!=='gala'?pick(['stripes','dots','check','floral']):'solid';
-  const set=(slot,pool,color,p)=>{const m=mine?own(slot):[];if(m.length){const c=pick(m);st[slot]={id:'c:'+c.id,c:c.color,p:'solid'}}else st[slot]={id:pickT(pool),c:color,p:p||'solid'}};
+  const set=(slot,pool,color,p)=>{const m=mine?own(slot):[];if(m.length){const c=wpick(m,x=>PREFS.i[x.id]);st[slot]={id:'c:'+c.id,c:c.color,p:'solid'}}else st[slot]={id:pickT(pool,slot),c:color,p:p||'solid'}};
   const hasDress=mine?own('dress').length:o.dress.length,hasSep=mine?(own('top').length||own('bottom').length):o.top.length;
   const useDress=hasDress&&(!hasSep||Math.random()<.45);
   if(useDress){set('dress',o.dress.length?o.dress:['aline','wrap'],c1,pat());st.top.id='none';st.bottom.id='none'}
@@ -941,8 +1015,21 @@ function inspire(k){
   for(const c of ownAcc.slice(0,3)){if(used.has(c.zone))continue;used.add(c.zone);st.acc['c:'+c.id]=c.color}
   for(const a of [...o.acc].sort(()=>Math.random()-.5).slice(0,3-used.size)){const z=ACC.find(x=>x[0]===a)[2];if(used.has(z))continue;used.add(z);st.acc[a]=['ear','neck','wrist'].includes(z)?(myc?hex(S.metal):pick([hex('Dorado'),hex('Plateado')])):pick([hex('Negro'),hex('Camel'),hex('Chocolate'),c2])}
   if(o.hair)st.hairdo=pick(o.hair);
- });
+ }
 }
+/* weighted pick: what you chose before weighs more, what you passed on weighs less */
+function wpick(arr,score){if(!arr.length)return undefined;const w=arr.map(x=>Math.max(.15,1+(score(x)||0)*.45));let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<arr.length;i++){r-=w[i];if(r<=0)return arr[i]}return arr[arr.length-1]}
+function learn(s,w){const bump=(o,k,v)=>{o[k]=Math.max(-3,Math.min(6,(o[k]||0)+v))};
+ for(const k of SL){const g=s[k];if(!g||g.id==='none')continue;if(isC(g.id))bump(PREFS.i,g.id.slice(2),w);else{bump(PREFS.t,k+':'+g.id,w);bump(PREFS.c,colorName(g.c),w*.6)}}}
+function inspire(k){IDEAS=null;change(()=>fillLook(k))}
+function makeIdeas(k){const list=[];for(let i=0;i<3;i++){const keep=st;st=clone(keep);fillLook(k);list.push(st);st=keep}IDEAS={k,list};renderIdeas()}
+function renderIdeas(){const el=$('ideas');if(!IDEAS){el.hidden=true;el.innerHTML='';return}el.hidden=false;
+ el.innerHTML=`<div class="ideas-h"><b>Elige la que más te guste</b><span>Aprendo de lo que eliges.</span></div><div class="ideas-g">${IDEAS.list.map((s,i)=>`<div class="idea"><button class="im" data-idea="${i}" aria-label="Elegir idea ${i+1}: ${esc(caption(s))}">${miniSvg(s)}</button><button class="pri" data-idea="${i}">Esta</button></div>`).join('')}</div><div class="row" style="margin-top:8px"><button data-idea="more">Otras 3</button><button data-idea="none">Ninguna me gusta</button><button data-idea="close">Cerrar</button></div>`}
+$('ideas').addEventListener('click',e=>{const b=e.target.closest('[data-idea]');if(!b||!IDEAS)return;const v=b.dataset.idea;
+ if(v==='close'){IDEAS=null;renderIdeas();return}
+ if(v==='more'||v==='none'){if(v==='none'){for(const s of IDEAS.list)learn(s,-.5);save()}makeIdeas(IDEAS.k);return}
+ const ch=IDEAS.list[+v];learn(ch,1);IDEAS.list.forEach((s,i)=>{if(i!==+v)learn(s,-.25)});
+ change(()=>{const me=st.me;st=clone(ch);st.me=me;fixState()});IDEAS=null;renderIdeas()});
 
 /* ================= looks, history, images ================= */
 let DL=null,SAMPLE=null,SAMPLE_IMG=false;
@@ -974,10 +1061,10 @@ async function saveBlob(blob,name){
 const fileName=t=>(t||'mi-look').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'mi-look';
 async function lookAction(d,b){
  const v=d.v;
- if(d.lk==='save'){const nm=($('lkName')?.value||'').trim()||`Look ${LOOKS.length+1}`;LOOKS.unshift({id:'l'+Date.now().toString(36),name:nm.slice(0,40),look:clone(st),created:today()});lkMsg=`Guardado: “${nm}”.`;save();render();return}
+ if(d.lk==='save'){const nm=($('lkName')?.value||'').trim()||`Look ${LOOKS.length+1}`;LOOKS.unshift({id:'l'+Date.now().toString(36),name:nm.slice(0,40),look:clone(st),created:today()});learn(st,.6);lkMsg=`Guardado: “${nm}”.`;save();render();return}
  if(d.lk==='wear'){const l=LOOKS.find(x=>x.id===v);if(l){change(()=>{Object.assign(st,clone(l.look),{me:st.me});fixState()});$('fig').scrollIntoView({block:'nearest',behavior:'smooth'})}return}
  if(d.lk==='del'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='¿Seguro?';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='Borrar'}},2500);return}LOOKS=LOOKS.filter(x=>x.id!==v);save();render();return}
- if(d.lk==='worn'){const t=today(),look=clone(st);delete look.me;WORN=WORN.filter(w=>w.date!==t);WORN.push({date:t,look,cap:caption(st)});WORN.sort((a,b)=>a.date.localeCompare(b.date));if(WORN.length>150)WORN=WORN.slice(-150);lkMsg='Anotado en tu calendario de hoy. Te aviso si lo repites pronto.';calDay=t;calMonth=t.slice(0,7);save();render();return}
+ if(d.lk==='worn'){const t=today(),look=clone(st);delete look.me;WORN=WORN.filter(w=>w.date!==t);WORN.push({date:t,look,cap:caption(st)});learn(st,.4);WORN.sort((a,b)=>a.date.localeCompare(b.date));if(WORN.length>150)WORN=WORN.slice(-150);lkMsg='Anotado en tu calendario de hoy. Te aviso si lo repites pronto.';calDay=t;calMonth=t.slice(0,7);save();render();return}
  if(d.lk==='wearw'){const w=WORN.find(x=>x.date===v);if(w)change(()=>{Object.assign(st,clone(w.look),{me:st.me});fixState()});return}
  if(d.lk==='delw'){WORN=WORN.filter(x=>x.date!==v);save();render();return}
  if(d.lk==='day'){calDay=calDay===v?null:v;render();return}
@@ -989,6 +1076,7 @@ async function lookAction(d,b){
    else{if(await saveBlob(blob,name))msg('Imagen descargada: '+name)}}
   catch(e){msg('No pude crear la imagen en este navegador.')}finally{if(b.isConnected)b.disabled=false}return}
  if(d.lk==='real'){goRealistic();return}
+ if(d.lk==='trip'){openTrip();return}
  if(d.lk==='ai'){stylist();return}
 }
 /* ---------- to the realistic AI fitting room ---------- */
@@ -1023,7 +1111,7 @@ const DEVICE=(()=>{try{let d=localStorage.getItem('outfit-studio-device');if(!d)
 function setSync(k){const el=$('sync');if(!el)return;const T={off:'',wait:'Conectando tu nube…',ok:'☁ Guardado en tu cuenta',busy:'☁ Guardando…',slow:'Sin conexión con tu nube: se guarda en este dispositivo',err:'Solo en este dispositivo'};el.textContent=T[k]||'';el.dataset.k=k}
 function syncSoon(){if(!DB||!remoteSeen)return;clearTimeout(syncT);syncT=setTimeout(pushState,1200)}
 async function pushState(){if(!DB)return;if(pushing){pushAgain=true;return}pushing=true;setSync('busy');
- try{await DB.doc(`data/users/${UID}/state`).set({st,events,looks:LOOKS,worn:WORN.slice(-120),deleted:DELETED.slice(-400),updated:UPDATED,device:DEVICE});setSync('ok')}
+ try{await DB.doc(`data/users/${UID}/state`).set({st,events,looks:LOOKS,worn:WORN.slice(-120),deleted:DELETED.slice(-400),prefs:PREFS,trip:TRIP,updated:UPDATED,device:DEVICE});setSync('ok')}
  catch(e){syncFail(e)}pushing=false;if(pushAgain){pushAgain=false;pushState()}}
 function syncFail(e){if(e&&(e.code==='invalid_argument'||e.code==='revoked'||e.code==='not_granted'||e.code==='quota_exceeded')){DB=null;setSync('err')}else setSync('slow')}
 async function syncItem(it){if(!DB||!remoteSeen||!it||it.id==='tmp')return;try{await DB.doc(`data/users/${UID}/c_${it.id}`).set({item:it})}catch(e){syncFail(e)}}
@@ -1033,7 +1121,7 @@ function applyRemote(snap){
  for(const d of snap.docs){const v=d.data();if(!v)continue;if(d.id==='state')sd=v;else if(d.id.startsWith('c_')&&v.item&&typeof v.item.id==='string')rem.set(v.item.id,v.item)}
  const first=!remoteSeen;remoteSeen=true;let dirty=false;
  const del=new Set([...DELETED,...(Array.isArray(sd?.deleted)?sd.deleted:[])]);
- if(sd&&+sd.updated>UPDATED&&sd.st){st=clone(sd.st);fixState();events=Array.isArray(sd.events)?clone(sd.events):events;LOOKS=Array.isArray(sd.looks)?clone(sd.looks):LOOKS;WORN=Array.isArray(sd.worn)?clone(sd.worn):WORN;UPDATED=+sd.updated;DELETED=[...del];save(true);dirty=true}
+ if(sd&&+sd.updated>UPDATED&&sd.st){st=clone(sd.st);fixState();events=Array.isArray(sd.events)?clone(sd.events):events;LOOKS=Array.isArray(sd.looks)?clone(sd.looks):LOOKS;WORN=Array.isArray(sd.worn)?clone(sd.worn):WORN;if(sd.prefs)PREFS=Object.assign({t:{},c:{},i:{}},clone(sd.prefs));TRIP=sd.trip?clone(sd.trip):TRIP;UPDATED=+sd.updated;DELETED=[...del];save(true);dirty=true}
  else if(first&&(!sd||+sd.updated<UPDATED)){DELETED=[...del];pushState()}
  const before=CLOSET.length;CLOSET=CLOSET.filter(x=>!del.has(x.id));if(CLOSET.length!==before)dirty=true;
  for(const[id,it]of rem)if(!del.has(id)&&!CLOSET.some(x=>x.id===id)){CLOSET.push(clone(it));dirty=true}
@@ -1049,6 +1137,80 @@ async function startSync(){
   DB.collection(`data/users/${UID}`).onSnapshot(snap=>{if(snap.metadata.fromCache)return;clearTimeout(tm);applyRemote(snap)},e=>{clearTimeout(tm);syncFail(e)});
  }catch(e){}}
 
+/* ================= travel suitcase ================= */
+const CLIMA={hot:{n:'Calor',top:['tank','tee','crop','blouse'],bottom:['shorts','mini','midi','wide'],dress:['slip','aline','minid'],outer:[],shoes:['sandal','sneak']},
+ mild:{n:'Templado',top:['tee','blouse','shirt','sweater'],bottom:['jeans','wide','midi','pants'],dress:['wrap','shirtd'],outer:['denim','blazer','cardi','trench'],shoes:['sneak','loafer','ankle']},
+ cold:{n:'Frío',top:['sweater','turtle','hoodie','shirt'],bottom:['jeans','pants','legging','cargo'],dress:[],outer:['coat','puffer','leather'],shoes:['ankle','knee','sneak']}};
+const TRIP_ACTS=['brunch','work','date','party','beach','gym','wedding','gala'];
+const DRESSY=['date','party','wedding','gala'];
+let tripForm={dest:'',days:4,clima:'mild',acts:['brunch'],mine:true};
+function openTrip(){if(TRIP)tripForm=Object.assign(tripForm,TRIP.form||{});tripForm.mine=CLOSET.length>=3&&tripForm.mine!==false;tripView();$('tripDlg').showModal()}
+function tripView(){
+ $('tripDest').value=tripForm.dest||'';$('tripDays').value=tripForm.days;$('tripMine').checked=!!tripForm.mine;
+ $('tripClima').innerHTML=Object.entries(CLIMA).map(([k,v])=>`<button type="button" class="${tripForm.clima===k?'on':''}" data-tc="${k}" aria-pressed="${tripForm.clima===k}">${v.n}</button>`).join('');
+ $('tripActs').innerHTML=TRIP_ACTS.map(k=>`<button type="button" class="${tripForm.acts.includes(k)?'on':''}" data-ta="${k}" aria-pressed="${tripForm.acts.includes(k)}">${OCC[k].n}</button>`).join('');
+ $('tripOut').innerHTML=TRIP?tripResult():'';
+}
+const pieceName=p=>p.id.startsWith('c:')?(cget(p.id.slice(2))||{}).name||'Prenda':`${item(p.slot,p.id)[1]} ${colorFor(item(p.slot,p.id)[1],p.c)}`;
+/* a small capsule that mixes and matches, then one look per day */
+function buildTrip(){
+ const f=tripForm,days=Math.max(1,Math.min(14,f.days|0||1)),C=CLIMA[f.clima],S=SEASONS[seasonOf(st.me)],bo=bodyOf(st.me);
+ const acts=f.acts.length?f.acts:['brunch'];
+ const pal=S.pal.map(p=>p[1]),neut=[...pal].sort((a,b)=>lum(a)-lum(b)),dark=neut[0],light=neut[neut.length-1];
+ const accents=pal.filter(c=>c!==dark&&c!==light);
+ const used=new Set();
+ const fromCloset=(slot,n,pool)=>{if(!f.mine)return[];let a=CLOSET.filter(c=>c.slot===slot&&!used.has(c.id));
+  if(pool&&pool.length){const fit=a.filter(c=>pool.includes(c.tpl));if(fit.length)a=fit.concat(a.filter(c=>!pool.includes(c.tpl)))}
+  a.sort((x,y)=>((suit(y.color,st.me)==='good')-(suit(x.color,st.me)==='good'))||((PREFS.i[y.id]||0)-(PREFS.i[x.id]||0)));
+  return a.slice(0,n).map(c=>{used.add(c.id);return{slot,id:'c:'+c.id,c:c.color,own:1}})};
+ const fill=(slot,n,pool,colors)=>{const got=fromCloset(slot,n,pool);const ids=new Set();let i=0;
+  while(got.length<n&&pool.length){const like=bo?pool.filter(x=>bo[4].includes(x)&&!ids.has(x)):[];const free=pool.filter(x=>!ids.has(x));const id=wpick(like.length?like:free.length?free:pool,x=>PREFS.t[slot+':'+x]);ids.add(id);got.push({slot,id,c:colors[i++%colors.length]})}
+  return got};
+ const nTop=Math.min(6,Math.max(2,Math.ceil(days/2)+1)),nBot=Math.min(4,Math.max(1,Math.ceil(days/3)+(days>2?1:0)));
+ const cap={top:fill('top',nTop,C.top,[light,...accents.slice(0,3),dark]),bottom:fill('bottom',nBot,C.bottom,[dark,neut[1]||dark,light]),
+  outer:C.outer.length?fill('outer',1,C.outer,[neut[1]||dark]):[],shoes:fill('shoes',1,C.shoes,[dark,'#c19a6b'])};
+ const dressy=acts.filter(a=>DRESSY.includes(a));
+ cap.dress=dressy.length?fill('dress',dressy.length>1&&days>4?2:1,[...new Set([...C.dress,...dressy.flatMap(a=>OCC[a].dress)])].filter(Boolean),accents.length?accents:[dark]):[];
+ if(dressy.length){const heels=fill('shoes',1,f.clima==='cold'?['ankle','knee']:['heels','sandal'],[dark]);if(!cap.shoes.some(x=>x.id===heels[0].id))cap.shoes.push(...heels)}
+ if(acts.includes('gym'))cap.gym=[{slot:'top',id:'tank',c:'#1d1a1c'},{slot:'bottom',id:'legging',c:'#1d1a1c'},{slot:'shoes',id:'sneak',c:'#f7f5f2'}];
+ if(acts.includes('beach')&&!cap.shoes.some(x=>x.id==='sandal'))cap.shoes.push({slot:'shoes',id:'sandal',c:'#c19a6b'});
+ const metal=hex(S.metal),plan=[];let ti=0,bi=0,di=0;const pairs=new Set();
+ for(let d=0;d<days;d++){
+  const occ=d===0||(d===days-1&&days>1)?'travel':acts[(d-(days>1?1:0))%acts.length];
+  const L=clone(st);L.acc={};L.dress={id:'none',c:'#000',p:'solid'};L.slot=DRESSY.includes(occ)?'night':occ==='work'?'day':d%3===0?'morning':'day';
+  const put=p=>{L[p.slot]={id:p.id,c:p.c,p:'solid'}};
+  if(occ==='gym'&&cap.gym){cap.gym.forEach(put);L.outer={id:'none',c:'#000',p:'solid'};L.acc={watch:'#1d1a1c'};L.hairdo='pony'}
+  else if(DRESSY.includes(occ)&&cap.dress.length){put(cap.dress[di++%cap.dress.length]);L.top.id='none';L.bottom.id='none';const sh=cap.shoes.find(x=>['heels','sandal','knee','ankle'].includes(x.id.startsWith('c:')?(cget(x.id.slice(2))||{}).tpl:x.id))||cap.shoes[0];put(sh);L.outer=cap.outer[0]&&f.clima!=='hot'?{id:cap.outer[0].id,c:cap.outer[0].c,p:'solid'}:{id:'none',c:'#000',p:'solid'};L.acc={drops:metal,clutch:dark}}
+  else{let t,b,k=0;do{t=cap.top[ti%cap.top.length];b=cap.bottom[(bi+Math.floor(ti/cap.top.length))%cap.bottom.length];ti++;if(ti%2===0)bi++;k++}while(pairs.has(t.id+b.id)&&k<12);pairs.add(t.id+b.id);
+   put(t);put(b);put(cap.shoes[0]);L.outer=cap.outer[0]&&(occ==='travel'||occ==='work'||f.clima==='cold')?{id:cap.outer[0].id,c:cap.outer[0].c,p:'solid'}:{id:'none',c:'#000',p:'solid'};
+   L.acc=occ==='beach'?{sunhat:'#e8d3a6',sunnies:'#1d1a1c',tote:'#c19a6b'}:occ==='travel'?{cross:dark,studs:metal}:{hoops:metal,tote:dark};
+   if(occ==='beach'){const sd=cap.shoes.find(x=>x.id==='sandal');if(sd)put(sd)}}
+  delete L.me;plan.push({day:d+1,occ,look:L})}
+ const items=[...cap.top,...cap.bottom,...cap.dress,...cap.outer,...cap.shoes,...(cap.gym||[])];
+ const seen=new Set(),list=items.filter(p=>{const k=p.slot+p.id+p.c;if(seen.has(k))return false;seen.add(k);return true}).map(p=>({...p,name:pieceName(p),done:false}));
+ const extras=['Pijama','Ropa interior y medias × '+(days+1),'Cargador del celular','Neceser y cremas'];if(f.clima==='hot')extras.push('Protector solar','Traje de baño');if(f.clima==='cold')extras.push('Bufanda y guantes');if(acts.includes('gym'))extras.push('Botella de agua');
+ TRIP={form:clone(f),created:today(),list,extras:extras.map(n=>({name:n,done:false})),plan};
+}
+function tripResult(){const T=TRIP,own=T.list.filter(x=>x.own).length;
+ const grp=k=>T.list.map((x,i)=>[x,i]).filter(([x])=>x.slot===k);
+ const sec=[['top','Arriba'],['bottom','Abajo'],['dress','Vestidos'],['outer','Abrigo'],['shoes','Zapatos']].map(([k,n])=>{const g=grp(k);return g.length?`<div class="lbl">${n}</div>${g.map(([x,i])=>`<label class="chk tl"><input type="checkbox" data-tl="${i}" ${x.done?'checked':''}> ${esc(x.name)}${x.own?'':' <small>(idea)</small>'}</label>`).join('')}`:''}).join('');
+ return`<h4>${esc(T.form.dest||'Tu viaje')} · ${T.form.days} día${T.form.days==1?'':'s'} · ${CLIMA[T.form.clima].n.toLowerCase()}</h4>
+ <p class="hint" style="margin-top:0">${T.list.length} prendas para ${T.plan.length} looks${own?`, ${own} de tu clóset`:''}. Las marcadas “idea” no están en tu clóset: digitalízalas si las tienes.</p>
+ <div class="tgrid"><div class="tlist">${sec}<div class="lbl">No olvides</div>${T.extras.map((x,i)=>`<label class="chk tl"><input type="checkbox" data-tx="${i}" ${x.done?'checked':''}> ${esc(x.name)}</label>`).join('')}</div>
+ <div class="tdays">${T.plan.map((p,i)=>`<div class="tday"><button class="im" data-tp="${i}" aria-label="Probar el look del día ${p.day}">${miniSvg(p.look)}</button><b>Día ${p.day}</b><small>${esc(OCC[p.occ].n)}</small></div>`).join('')}</div></div>
+ <div class="row" style="margin-top:12px"><button data-tsave="1">Guardar los looks del viaje</button><button data-ttxt="1">Descargar la lista</button></div><p class="hint" id="tripMsg"></p>`}
+const readTrip=()=>{tripForm.dest=$('tripDest').value.trim().slice(0,40);tripForm.days=Math.max(1,Math.min(14,+$('tripDays').value||1));tripForm.mine=$('tripMine').checked};
+$('tripDlg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.tc||d.ta)readTrip();
+ if(d.tc){tripForm.clima=d.tc;tripView()}
+ if(d.ta){const a=tripForm.acts;tripForm.acts=a.includes(d.ta)?a.filter(x=>x!==d.ta):a.concat(d.ta);tripView()}
+ if(d.tp){const p=TRIP.plan[+d.tp];change(()=>{const me=st.me;st=clone(p.look);st.me=me;fixState()});$('tripDlg').close();$('fig').scrollIntoView({block:'nearest',behavior:'smooth'})}
+ if(d.tsave){const nm=TRIP.form.dest||'Viaje';for(const p of [...TRIP.plan].reverse())LOOKS.unshift({id:'l'+Date.now().toString(36)+p.day,name:`${nm} · día ${p.day}`.slice(0,40),look:clone(p.look),created:today()});save();render();$('tripMsg').textContent=`Guardé ${TRIP.plan.length} looks en “Mis looks”.`}
+ if(d.ttxt){const T=TRIP,txt=`Maleta: ${T.form.dest||'mi viaje'} (${T.form.days} días)\n\n`+T.list.map(x=>`[${x.done?'x':' '}] ${x.name}`).join('\n')+'\n\n'+T.extras.map(x=>`[${x.done?'x':' '}] ${x.name}`).join('\n')+'\n\n'+T.plan.map(p=>`Día ${p.day} (${OCC[p.occ].n}): ${caption(Object.assign(clone(p.look),{me:st.me}))}`).join('\n')+'\n';
+  saveBlob(new Blob([txt],{type:'text/plain'}),'maleta-'+fileName(T.form.dest||'viaje')+'.txt').then(ok=>{if(ok)$('tripMsg').textContent='Lista descargada.'})}
+});
+$('tripDlg').addEventListener('change',e=>{const t=e.target;if(t.dataset.tl){TRIP.list[+t.dataset.tl].done=t.checked;save()}if(t.dataset.tx){TRIP.extras[+t.dataset.tx].done=t.checked;save()}});
+$('tripGo').onclick=()=>{readTrip();buildTrip();save();tripView();$('tripOut').scrollIntoView({block:'start',behavior:'smooth'})};
+$('tripX').onclick=()=>$('tripDlg').close();
 /* ================= main events ================= */
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.closest('dialog'))return;
@@ -1093,6 +1255,7 @@ document.addEventListener('change',e=>{
  const t=e.target;if(t.closest('dialog'))return;
  if(t.dataset.cl==='tpl'||t.dataset.cl==='mode'){const it=cget(t.dataset.id);if(!it)return;change(()=>{it[t.dataset.cl]=t.value;saveCloset()});syncItem(it);return}
  if(t.dataset.gcolor){change(()=>st[focus].c=t.value);return}
+ if(t.dataset.cl==='price'){const it=cget(t.dataset.id);if(!it)return;it.price=Math.max(0,+t.value||0);saveCloset();syncItem(it);render();return}
  if(t.dataset.metog){change(()=>st.me[t.dataset.metog]=t.checked);return}
  if(t.dataset.mecolor){change(()=>st.me[t.dataset.mecolor]=t.value);return}
  if(BODYK.includes(t.id)||t.id==='blush'||t.id==='ps'){hist.push(slideStart||JSON.stringify(st));slideStart=null;fut=[];$('undo').disabled=false;save()}
@@ -1108,6 +1271,7 @@ $('undo').onclick=()=>{if(!hist.length)return;fut.push(JSON.stringify(st));st=JS
 $('redo').onclick=()=>{if(!fut.length)return;hist.push(JSON.stringify(st));st=JSON.parse(fut.pop());fixState();save();render()};
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&!document.querySelector('dialog[open]')){e.preventDefault();(e.shiftKey?$('redo'):$('undo')).click()}});
 $('inspire').onclick=()=>inspire($('mood').value);
+$('ideasBtn').onclick=()=>makeIdeas($('mood').value);
 $('mood').onchange=()=>{$('evType').value=$('mood').value;tipFor($('mood').value)};
 $('evType').onchange=()=>{$('mood').value=$('evType').value;tipFor($('evType').value)};
 $('evTime').onchange=()=>{const s=slotFor($('evTime').value);if(s&&s!==st.slot)change(()=>st.slot=s)};
@@ -1119,7 +1283,7 @@ $('openDg').onclick=()=>openDg();
 
 /* ================= backup ================= */
 const dlg=$('dlg');
-$('backup').onclick=()=>{$('dlgT').textContent='Copia de seguridad';$('dlgP').textContent='Copia este código y guárdalo en una nota o en un correo para ti. Pégalo en “Restaurar” en cualquier dispositivo. Incluye tu avatar, tus eventos, tus looks y tu clóset.';$('dlgX').value=JSON.stringify({st,events,closet:CLOSET,looks:LOOKS,worn:WORN});$('dlgX').readOnly=true;$('dlgCopy').hidden=false;$('dlgOk').hidden=true;$('dlgMsg').textContent='';dlg.showModal()};
+$('backup').onclick=()=>{$('dlgT').textContent='Copia de seguridad';$('dlgP').textContent='Copia este código y guárdalo en una nota o en un correo para ti. Pégalo en “Restaurar” en cualquier dispositivo. Incluye tu avatar, tus eventos, tus looks y tu clóset.';$('dlgX').value=JSON.stringify({st,events,closet:CLOSET,looks:LOOKS,worn:WORN,prefs:PREFS,trip:TRIP});$('dlgX').readOnly=true;$('dlgCopy').hidden=false;$('dlgOk').hidden=true;$('dlgMsg').textContent='';dlg.showModal()};
 $('restore').onclick=()=>{$('dlgT').textContent='Restaurar';$('dlgP').textContent='Pega un código de copia de seguridad. Reemplaza tu avatar, eventos y clóset en este navegador.';$('dlgX').value='';$('dlgX').readOnly=false;$('dlgCopy').hidden=true;$('dlgOk').hidden=false;$('dlgMsg').textContent='';dlg.showModal()};
 $('dlgCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('dlgX').value);$('dlgMsg').textContent='Copiado.'}catch(e){$('dlgX').select();$('dlgMsg').textContent='Selecciónalo todo y cópialo a mano.'}};
 $('dlgOk').onclick=()=>{try{const d=JSON.parse($('dlgX').value);if(!d.st||!Array.isArray(d.events))throw 0;hist.push(JSON.stringify(st));load(d);save();saveCloset();for(const it of CLOSET)syncItem(it);render();dlg.close()}catch(e){$('dlgMsg').textContent='Ese código no parece correcto.'}};
