@@ -239,6 +239,11 @@ $('hist').onclick=e=>{const b=e.target.closest('[data-h]');if(b){cur=+b.dataset.
 $('cmp').onclick=()=>{showOrig=!showOrig;show()};
 $('base').onclick=()=>{setPerson(results[cur].url,true);garments=[];thumbs();hair='';place='';chips('hair',HAIR,()=>hair,v=>hair=v);chips('place',PLACE,()=>place,v=>place=v);$('note').textContent='Ahora esta imagen es tu foto base: añade otra prenda o un peinado encima.';ready()};
 $('dl').onclick=()=>{const a=document.createElement('a');a.href=results[cur].url;a.download=`mi-look-${cur+1}.png`;document.body.appendChild(a);a.click();a.remove()};
+/* garments handed over from Outfit studio ("Versión realista") */
+try{const h=JSON.parse(localStorage.getItem('probador-handoff')||'null');localStorage.removeItem('probador-handoff');
+ if(h&&Array.isArray(h.garments)&&Date.now()-(+h.ts||0)<36e5){const ok=h.garments.filter(g=>typeof g.url==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(g.url)).slice(0,6);
+  for(const g of ok)garments.push({url:g.url,kind:KINDS.some(k=>k[0]===g.kind)?g.kind:'top'});
+  if(ok.length){thumbs();$('note').textContent=`Traje ${ok.length} prenda${ok.length===1?'':'s'} de tu clóset de Outfit studio. Sube tu foto y toca “Ponerme el look”.`}}}catch(e){}
 ready();
 }
 </script>

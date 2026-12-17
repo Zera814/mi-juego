@@ -12,6 +12,18 @@
 
 Todo se procesa y se guarda en el navegador; las fotos no se suben a ningún sitio.
 
+### Novedades
+- **Colorimetría**: calcula tu estación (primavera, verano, otoño, invierno) con tu piel y tu pelo, te muestra tu paleta y marca en tu clóset las prendas que te favorecen. «Vísteme» con «Mis colores» las prefiere.
+- **Tu cuerpo**: silueta (reloj de arena, pera, triángulo invertido, rectángulo, manzana), estatura, hombros, cintura y caderas en el avatar, con consejos de cortes. Con una foto de cuerpo entero sobre fondo liso la sugiere.
+- **Mis looks**: guarda looks con nombre, marca «Me lo puse hoy», calendario con eventos y lo que usaste, y aviso si repites ropa en menos de 3 semanas.
+- **Descargar o compartir** el look como imagen.
+- **Más prendas y peinados**: sudadera, corsé, cargo, acampanado, vestido camisero y corto, bomber, chaleco, kimono; afro, flequillo recto, cola alta, semirecogido, dos moños y trenzas largas. Detecta pelo rizado.
+- **Digitalizador**: reconoce bolsos, gafas, collares, sombreros y cinturones; quita el fondo atrapado (por ejemplo, dentro del asa de un bolso). En Claude, botón «Reconocer con IA».
+- **Estampados** que siguen la forma del cuerpo y con tamaño ajustable.
+- **Versión realista (IA)**: en la web pasa tus prendas al probador con Gemini.
+- **En varios dispositivos**: abierta en Claude con tu cuenta, guarda todo en tu espacio privado.
+- **Instalable** en el teléfono desde la web (GitHub Pages), y funciona sin conexión.
+
 ## Probador con IA
 
 `probador-ia/index.html`: sube tu foto y fotos de prendas, y Gemini genera la foto con la ropa puesta (también peinado, accesorios y lugar). Un solo archivo: ábrelo en el navegador y pega tu API key de Gemini (https://aistudio.google.com/apikey). La clave y las fotos van solo de tu navegador a Google.
