@@ -26,6 +26,15 @@ Todo se procesa y se guarda en el navegador; las fotos no se suben a ningún sit
 - **3 ideas**: «Vísteme» propone tres looks lado a lado; el que eliges (y los looks que guardas o te pones) le enseña a la app tus gustos.
 - **Tu clóset en números**: cuántas veces usaste cada prenda, lo que nunca te pones, colores, combinaciones posibles, precio opcional y costo por puesta, y qué prenda te falta.
 - **Maleta de viaje**: con días, clima y actividades arma una cápsula que combina entre sí, una lista para marcar y un look por día.
+- **Clima de hoy**: elige calor, templado o frío y «Vísteme» y «3 ideas» lo respetan (sin abrigo con calor, capas con frío). La app recuerda la ocasión, el clima y tus casillas.
+- **Ropa en el lavado**: marca una prenda «A lavar» y las ideas y la maleta no la usan hasta que la marques «Ya limpia».
+- **Buscar y ordenar el clóset** (por nombre, color o tipo; recientes, más o menos usadas), y cambiar el nombre de una prenda en «Editar».
+- **Qué te conviene comprar**: la prenda que más looks nuevos te daría con lo que ya tienes, en tus colores; tócala para probártela.
+- **Deshacer al borrar** prendas, looks, eventos o registros del calendario.
+- **Imagen de tu clóset** para guardar o compartir.
+- **Copia de seguridad en archivo**: descarga un archivo y ábrelo en otro dispositivo para recuperar todo.
+- **Aviso de evento**: si tienes un evento hoy o mañana, aparece arriba con su look.
+- **Más seguro y con más espacio**: revisa todo lo que entra de copias o de la nube, y guarda el clóset en el almacenamiento grande del navegador con fotos más livianas.
 
 ## Probador con IA
 
