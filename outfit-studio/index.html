@@ -619,7 +619,7 @@ const CAT={
   ['kimono','Kimono',f=>two('M98 170 L128 186 L114 264 L58 262 L66 196 Z',f)+two('M98 168 L132 164 L142 250 L142 430 L104 430 Q100 340 104 280 Q94 220 98 168 Z',f)+ln('M60 252 L114 254',dk,1,.5)+ln(mir('M60 252 L114 254'),dk,1,.5)]
  ],
  shoes:[
-  ['none','Descalza',()=>''],
+  ['none','Sin zapatos',()=>''],
   ['sneak','Tenis',f=>two('M108 548 L140 548 L146 566 Q126 574 104 568 Z',f)+two('M104 564 Q126 572 146 564 L146 568 Q126 576 104 570 Z','#f7f5f2')],
   ['heels','Tacones',f=>two('M112 546 L138 546 Q150 558 152 568 L118 568 Z',f)+two('M112 566 L118 566 L117 580 L113 580 Z',f)],
   ['loafer','Mocasines',f=>two('M108 550 L140 550 Q150 560 148 568 Q126 574 106 568 Z',f)+ln('M114 556 L136 556',dk,1.2,.7)+ln(mir('M114 556 L136 556'),dk,1.2,.7)],
@@ -647,8 +647,34 @@ const HAIR=[
  ['halfup','Semirecogido',f=>sh('M106 90 Q104 36 150 36 Q196 36 194 90 L204 262 Q150 276 96 262 Z',f)+`<circle cx="150" cy="40" r="15" fill="${f}" stroke="${dk}"/>`,f=>sh('M110 100 Q108 42 150 40 Q194 42 190 100 Q184 66 160 58 Q132 64 120 72 Q112 84 110 100 Z',f)+two('M112 92 Q104 170 110 244 L128 240 Q118 170 122 104 Z',f)],
  ['space','Dos moños',f=>`<circle cx="116" cy="46" r="19" fill="${f}" stroke="${dk}"/><circle cx="184" cy="46" r="19" fill="${f}" stroke="${dk}"/>`,f=>sh(CAP,f)],
  ['locs','Trenzas largas',f=>[106,114,122,130,138,146,154,162,170,178,186,194].map((x,i)=>ln(`M${x} 70 Q${x+(i%2?4:-4)} 180 ${x+(x<150?-6:6)} 290`,f,7)+ln(`M${x} 70 Q${x+(i%2?4:-4)} 180 ${x+(x<150?-6:6)} 290`,dk,7,.12)).join(''),f=>sh(CAP,f)+two('M112 90 L106 250 L118 252 L122 100 Z',f)],
- ['buzz','Rapado',()=>'',f=>`<g opacity=".85">${sh('M114 86 Q114 48 150 47 Q186 48 186 86 Q170 70 150 70 Q130 70 114 86 Z',f)}</g>`]
+ ['buzz','Rapado',()=>'',f=>`<g opacity=".85">${sh('M114 86 Q114 48 150 47 Q186 48 186 86 Q170 70 150 70 Q130 70 114 86 Z',f)}</g>`],
+ ['short','Corto clásico',()=>'',f=>sh('M110 98 L111 70 Q114 38 150 37 Q186 38 189 70 L190 98 L184 98 Q183 76 172 66 Q150 72 128 66 Q117 76 116 98 Z',f)],
+ ['side','Raya al lado',()=>'',f=>sh('M110 98 L111 68 Q116 34 156 35 Q189 40 189 72 L190 98 L184 98 Q183 74 170 64 Q146 56 124 70 Q117 80 116 98 Z',f)+ln('M136 38 Q130 50 126 64','rgba(0,0,0,.28)',1.4)],
+ ['quiff','Tupé',()=>'',f=>sh('M110 98 L111 66 Q110 30 144 24 Q180 16 191 52 L190 98 L184 98 Q183 74 170 64 Q150 70 128 64 Q117 76 116 98 Z',f)+ln('M126 44 Q148 26 178 36','rgba(255,255,255,.22)',1.6)],
+ ['crop','Texturizado',()=>'',f=>sh('M110 98 L111 66 Q114 38 150 37 Q186 38 189 66 L190 98 L184 98 L183 74 L176 68 L170 78 L162 68 L154 78 L146 68 L138 78 L130 68 L122 76 L118 72 L116 98 Z',f)],
+ ['manbun','Moño bajo',f=>`<circle cx="150" cy="34" r="15" fill="${f}" stroke="${dk}"/>`,f=>sh('M111 98 Q109 44 150 42 Q191 44 189 98 L184 98 Q182 66 150 58 Q118 66 116 98 Z',f)+ln('M132 50 Q140 46 148 44','rgba(0,0,0,.25)',1.2)]
 ];
+/* men's side of the avatar */
+const MALE_HAIR=['short','side','quiff','crop','buzz','manbun'],UNISEX_HAIR=['curly','afro','locs','braids','long'];
+const BEARDS=[['none','Sin barba'],['stubble','De unos días'],['short','Corta'],['full','Completa'],['goatee','Candado'],['mustache','Bigote']];
+const BJAW='M113 90 C113 122 128 147 150 147 C172 147 187 122 187 90 L181 90 C180 108 172 117 162 119 Q150 115 138 119 C128 117 120 108 119 90 Z',
+ BSHORT='M114 92 C115 120 130 140 150 140 C170 140 185 120 186 92 L181 92 C180 108 172 117 162 119 Q150 115 138 119 C128 117 120 108 119 92 Z',
+ MUST='M137 120 Q143 114 150 116.5 Q157 114 163 120 Q157 122 150 120.5 Q143 122 137 120 Z',GOAT='M140 127 Q150 131 160 127 Q161 140 150 144 Q139 140 140 127 Z';
+const beardBase=(k,c)=>{const p=(d,o)=>`<path d="${d}" fill="${c}" opacity="${o}"/>`;return k==='stubble'?p(BSHORT,.26):k==='short'?p(BSHORT,.92):k==='full'?sh(BJAW,c):k==='goatee'?p(GOAT,.95):''};
+const beardTop=(k,c)=>['stubble','short','full','goatee','mustache'].includes(k)?`<path d="${MUST}" fill="${c}" opacity="${k==='stubble'?.3:1}"/>`:'';
+/* things that read as women's wear, swapped when you switch to a man's avatar */
+const FEM_ONLY={top:['crop','corset','blouse'],bottom:['mini','midi','pleat','maxi','legging','flare'],shoes:['heels','knee'],acc:['drops','hoops','pearls','choker','clutch','tote','sunhat','band','bangle','pend']};
+const hairList=m=>{const all=HAIR.map(h=>[h[0],h[1]]);if(m.sex!=='m')return all.filter(h=>!MALE_HAIR.includes(h[0])||h[0]==='buzz').concat(all.filter(h=>MALE_HAIR.includes(h[0])&&h[0]!=='buzz'));
+ const first=[...MALE_HAIR,...UNISEX_HAIR];return first.map(id=>all.find(h=>h[0]===id)).concat(all.filter(h=>!first.includes(h[0])))};
+function sexSwap(m,sx){m.sex=sx;
+ if(sx==='m'){Object.assign(m,{face:['oval','heart'].includes(m.face)?'square':m.face,brows:'thick',blush:0,nails:'',liner:false,lips:shade(m.skin,-.2)});if(m.body&&!MBODY[m.body]){m.body='';Object.assign(m,{sh:1,wa:1,hi:1})}}
+ else Object.assign(m,{face:m.face==='square'?'oval':m.face,brows:'natural',blush:.16,lips:LIPS[0]})}
+const sexHair=(h,sx)=>sx==='m'?(MALE_HAIR.includes(h)||UNISEX_HAIR.includes(h)?h:'short'):(MALE_HAIR.includes(h)&&h!=='buzz'?'wavy':h);
+function sexOutfit(s){if(s.me.sex!=='m')return;
+ if(s.dress.id!=='none'&&!isC(s.dress.id)){s.top={id:'shirt',c:s.dress.c,p:'solid'};s.bottom={id:'pants',c:'#1f2a44',p:'solid'};s.dress.id='none'}
+ for(const k of['top','bottom','shoes'])if(FEM_ONLY[k].includes(s[k].id))s[k].id={top:'shirt',bottom:'jeans',shoes:'loafer'}[k];
+ if(s.dress.id==='none'){if(s.top.id==='none')s.top.id='tee';if(s.bottom.id==='none')s.bottom.id='jeans'}
+ for(const a of Object.keys(s.acc))if(FEM_ONLY.acc.includes(a))delete s.acc[a]}
 const ACC=[
  ['hoops','Aros','ear',c=>`<circle cx="113" cy="118" r="8" fill="none" stroke="${c}" stroke-width="2.6"/><circle cx="187" cy="118" r="8" fill="none" stroke="${c}" stroke-width="2.6"/>`],
  ['studs','Aretes pequeños','ear',c=>`<circle cx="113" cy="108" r="3" fill="${c}"/><circle cx="187" cy="108" r="3" fill="${c}"/>`],
@@ -664,6 +690,10 @@ const ACC=[
  ['beanie','Gorro','head',c=>sh('M108 74 Q106 24 150 22 Q194 24 192 74 Z',c)+sh('M106 62 L194 62 L194 80 L106 80 Z',c)+[0,1,2,3,4,5,6,7].map(i=>ln(`M${112+i*11} 64 L${112+i*11} 78`,dk,1,.5)).join('')],
  ['beret','Boina','head',c=>`<ellipse cx="158" cy="48" rx="48" ry="16" fill="${c}" stroke="${dk}"/><ellipse cx="158" cy="48" rx="48" ry="16" fill="url(#${U}sh)"/><circle cx="160" cy="32" r="3" fill="${c}"/>`],
  ['band','Diadema','head',c=>ln('M113 80 Q150 30 187 80',c,7)],
+ ['tie','Corbata','neck',c=>sh('M145 164 L155 164 L154 175 L146 175 Z',c)+sh('M146 175 L154 175 L159 248 L150 258 L141 248 Z',c)+ln('M146 196 L154 190',dk,1,.3)],
+ ['bowtie','Corbatín','neck',c=>sh('M136 160 L150 167 L136 174 Z',c)+sh('M164 160 L150 167 L164 174 Z',c)+`<rect x="146" y="163" width="8" height="8" rx="2" fill="${c}" stroke="${dk}"/>`],
+ ['chain','Cadena','neck',c=>`<path d="M133 160 Q150 186 167 160" fill="none" stroke="${c}" stroke-width="2.6" stroke-dasharray="3 1.6"/>`],
+ ['cap','Gorra','head',c=>sh('M110 80 Q108 34 150 32 Q192 34 190 80 Z',c)+sh('M108 78 Q150 70 192 78 Q198 90 150 92 Q102 90 108 78 Z',c)+`<circle cx="150" cy="33" r="3" fill="${c}" stroke="${dk}"/>`+ln('M150 34 L150 74',dk,1,.3)],
  ['belt','Cinturón','waist',c=>sh('M107 276 L193 276 L193 287 L107 287 Z',c)+'<rect x="143" y="274" width="14" height="15" rx="2" fill="none" stroke="#c9a646" stroke-width="2.4"/>'],
  ['tote','Bolso tote','bag',c=>ln('M210 346 Q232 296 254 346',c,4)+sh('M202 344 L260 344 L264 408 L198 408 Z',c)],
  ['clutch','Cartera de mano','bag',c=>sh('M54 346 L106 346 L104 372 L56 372 Z',c)+ln('M54 346 L80 362 L106 346',dk,1.2)],
@@ -738,9 +768,13 @@ const BODIES=[
  ['rect','Rectángulo',{sh:1,wa:1.04,hi:1},['Crea curvas: cinturones, prendas cruzadas y capas.','Juega con texturas y estampados.','Tops cortos con tiro alto definen la cintura.'],['wrap','crop','corset','pleat','shirtd','trench','belt']],
  ['apple','Manzana',{sh:1.02,wa:1.12,hi:1.02},['Prendas que caen sueltas desde el busto: blusas fluidas y vestidos imperio.','Escotes en V alargan el torso.','Lleva la atención a piernas y brazos.'],['blouse','aline','shirtd','wide','flare','kimono','cardi','coat']]
 ];
-const bodyOf=m=>BODIES.find(b=>b[0]===m.body);
+const MBODY={inv:['Atlético',['Camisetas y camisas de corte recto, sin hombreras extra.','Pantalones rectos o cargo equilibran los hombros.','Tonos oscuros arriba y más claros abajo.'],['tee','shirt','jeans','cargo','pants','bomber']],
+ rect:['Rectángulo',['Las capas (blazer, chaqueta, sobrecamisa) dan estructura.','Camisas entalladas y pantalones rectos.','Texturas o rayas arriba suman volumen al pecho.'],['shirt','sweater','blazer','pants','denim','vest']],
+ apple:['Redondeado',['Camisas con caída y telas que no marquen.','Un blazer abierto alarga la figura.','Un solo tono de arriba abajo y cuello en V estilizan.'],['shirt','pants','blazer','coat','cardi','jeans']]};
+const bodyOf=m=>{const b=BODIES.find(b=>b[0]===m.body);if(!b||m.sex!=='m')return b;const x=MBODY[b[0]];return x?[b[0],x[0],b[2],x[1],x[2]]:b};
+const bodyChoices=m=>m.sex==='m'?Object.entries(MBODY).map(([k,v])=>[k,v[0]]):BODIES.map(b=>[b[0],b[1]]);
 /* bend x coordinates of torso/legs by height (shoulders, waist, hips); arms move with the edge */
-function bodyWarp(m){const S=m.sh||1,W=m.wa||1,H=m.hi||1;if(S===1&&W===1&&H===1)return null;
+function bodyWarp(m){const g=m.sex==='m'?[1.1,1.15,.94]:[1,1,1],S=(m.sh||1)*g[0],W=(m.wa||1)*g[1],H=(m.hi||1)*g[2];if(S===1&&W===1&&H===1)return null;
  const P=[[148,1],[170,S],[205,S*.55+W*.45],[262,W],[290,(W+H)/2],[330,H],[440,1+(H-1)*.55],[570,1+(H-1)*.3]];
  const f=y=>{if(y<=P[0][0])return 1;for(let i=1;i<P.length;i++)if(y<=P[i][0]){const[a,fa]=P[i-1],[b,fb]=P[i];return fa+(fb-fa)*(y-a)/(b-a)}return P[P.length-1][1]};
  const E=62,X=(x,y)=>{const d=x-150,k=f(y);return(Math.abs(d)<=E?150+d*k:x+Math.sign(d)*E*(k-1)).toFixed(1)};
@@ -750,7 +784,7 @@ function bodyWarp(m){const S=m.sh||1,W=m.wa||1,H=m.hi||1;if(S===1&&W===1&&H===1)
 
 /* ================= state ================= */
 const KEY='outfit-studio-v1',KEYC='outfit-studio-closet-v1';
-const DEF={me:{skin:SKIN[2],hair:HAIRC[1],eyes:EYES[1],lips:LIPS[0],frame:1,face:'oval',brows:'natural',liner:false,blush:.16,nails:'',mark:false,freckles:false,season:'',body:'',height:1,sh:1,wa:1,hi:1},
+const DEF={me:{skin:SKIN[2],hair:HAIRC[1],eyes:EYES[1],lips:LIPS[0],frame:1,face:'oval',brows:'natural',liner:false,blush:.16,nails:'',mark:false,freckles:false,season:'',body:'',height:1,sh:1,wa:1,hi:1,sex:'f',beard:'none'},
  top:{id:'blouse',c:hex('Blanco'),p:'solid'},bottom:{id:'wide',c:hex('Camel'),p:'solid'},dress:{id:'none',c:hex('Esmeralda'),p:'solid'},
  outer:{id:'blazer',c:hex('Carbón'),p:'solid'},shoes:{id:'loafer',c:hex('Negro'),p:'solid'},
  hairdo:'wavy',acc:{hoops:hex('Dorado'),tote:hex('Chocolate')},slot:'day'};
@@ -791,7 +825,7 @@ function cleanLook(src,withMe){
   o.me={skin:okHex(m.skin,D.skin),hair:okHex(m.hair,D.hair),eyes:okHex(m.eyes,D.eyes),lips:okHex(m.lips,D.lips),nails:m.nails===''?'':okHex(m.nails,''),
    frame:okNum(m.frame,.88,1.2,1),blush:okNum(m.blush,0,.45,D.blush),height:okNum(m.height,.9,1.08,1),sh:okNum(m.sh,.85,1.2,1),wa:okNum(m.wa,.82,1.22,1),hi:okNum(m.hi,.85,1.25,1),
    face:oneOf(m.face,FACES.map(f=>f[0]),'oval'),brows:oneOf(m.brows,BROWS.map(b=>b[0]),'natural'),liner:!!m.liner,mark:!!m.mark,freckles:!!m.freckles,
-   season:oneOf(m.season,['',...Object.keys(SEASONS)],''),body:oneOf(m.body,['',...BODIES.map(b=>b[0])],'')}}
+   season:oneOf(m.season,['',...Object.keys(SEASONS)],''),body:oneOf(m.body,['',...BODIES.map(b=>b[0])],''),sex:oneOf(m.sex,['f','m'],'f'),beard:oneOf(m.beard,BEARDS.map(b=>b[0]),'none')}}
  return o}
 function cleanEvent(e){if(!e||typeof e!=='object'||!DATERE.test(e.date))return null;
  return{id:IDRE.test(e.id)?e.id:'e'+Math.random().toString(36).slice(2,9),name:okStr(e.name,60,'Evento')||'Evento',date:e.date,time:/^\d{2}:\d{2}$/.test(e.time)?e.time:'',type:oneOf(e.type,Object.keys(OCC),'work'),look:cleanLook(e.look),...(e.sample?{sample:1}:{})}}
@@ -884,7 +918,7 @@ function avatar(s){
  const accOf=(zone,skip)=>Object.keys(acc).filter(id=>id!==skip&&zoneOf(id)===zone).map(A).join('');
  const legs='M108 322 L148 322 L142 450 L138 556 L114 556 L110 450 Z';
  const hasDress=s.dress&&s.dress.id!=='none';
- const fr=m.frame||1;
+ const fr=m.frame||1,male=m.sex==='m',bcol=shade(m.hair,-.12);
  const face=(FACES.find(f=>f[0]===m.face)||FACES[0])[2];
  const bw=BROWS.find(b=>b[0]===m.brows)||BROWS[0],bc=shade(m.hair,lum(m.hair)>.55?-.45:-.2);
  const nails=m.nails?[[76,354],[81,357],[86,354]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="1.9" ry="2.5" fill="${m.nails}"/><ellipse cx="${300-x}" cy="${y}" rx="1.9" ry="2.5" fill="${m.nails}"/>`).join(''):'';
@@ -896,12 +930,12 @@ ${s.slot==='night'?[[40,60],[250,40],[270,120],[30,180],[220,200],[60,120]].map(
 <g class="fig" transform="translate(150 578) scale(${(fr*(m.height||1)).toFixed(3)} ${(m.height||1).toFixed(3)}) translate(-150 -578)">
 ${hd[2](m.hair)}
 ${sh(legs,sk)+sh(mir(legs),sk)}
-${ln('M104 180 Q90 260 82 338',sk,22)}${ln(mir('M104 180 Q90 260 82 338'),sk,22)}
+${male?ln('M104 187 Q90 262 82 338',sk,24.5)+ln(mir('M104 187 Q90 262 82 338'),sk,24.5):ln('M104 180 Q90 260 82 338',sk,22)+ln(mir('M104 180 Q90 260 82 338'),sk,22)}
 <circle cx="81" cy="346" r="11" fill="${sk}"/><circle cx="219" cy="346" r="11" fill="${sk}"/>${nails}
-${sh('M139 125 L161 125 L163 166 L137 166 Z',sk)}
+${sh(male?'M136 125 L164 125 L166 166 L134 166 Z':'M139 125 L161 125 L163 166 L137 166 Z',sk)}
 <path d="M139 136 Q150 146 161 136 L161 146 Q150 152 139 146 Z" fill="#000" opacity=".08"/>
 ${sh('M100 172 Q150 158 200 172 Q206 230 190 282 Q195 300 193 326 L107 326 Q105 300 110 282 Q94 230 100 172 Z',sk)}
-${hasDress?'':sh('M106 178 Q150 190 194 178 Q204 230 190 282 Q202 300 198 332 L102 332 Q98 300 110 282 Q96 230 106 178 Z','#d9c7bb')}
+${hasDress?'':male?sh('M106 280 L194 280 Q200 300 199 334 L101 334 Q100 300 106 280 Z','#7d8794')+ln('M124 212 Q136 222 148 214',dk,1,.22)+ln(mir('M124 212 Q136 222 148 214'),dk,1,.22):sh('M106 178 Q150 190 194 178 Q204 230 190 282 Q202 300 198 332 L102 332 Q98 300 110 282 Q96 230 106 178 Z','#d9c7bb')}
 ${two('M110 560 Q126 548 142 560 Q126 572 110 560 Z',sk)}
 ${hasDress?wear('dress'):wear('bottom')+wear('top')}
 ${wear('shoes')}
@@ -919,8 +953,9 @@ ${ln(bw[2],bc,bw[3])}${ln(mir(bw[2]),bc,bw[3])}
 ${ln('M150 101 Q146 111 152 113',dk,1.4)}
 ${m.freckles?[[139,107],[143,110],[136,111],[161,107],[157,110],[164,111],[147,106],[153,106]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r=".9" fill="${shade(sk,-.4)}" opacity=".75"/>`).join(''):''}
 ${m.mark?'<circle cx="166" cy="119" r="1.3" fill="#3b2417"/>':''}
-<path d="M140 122 Q145 119 150 121 Q155 119 160 122 Q150 132 140 122 Z" fill="${m.lips}"/>
-<path d="M142 122.5 Q150 124 158 122.5" fill="none" stroke="#000" stroke-opacity=".18" stroke-width=".8"/></g>
+${male?beardBase(m.beard,bcol):''}
+${male?`<path d="M141 123 Q150 120.5 159 123 Q150 129 141 123 Z" fill="${m.lips}"/>`:`<path d="M140 122 Q145 119 150 121 Q155 119 160 122 Q150 132 140 122 Z" fill="${m.lips}"/>`}
+<path d="M142 122.5 Q150 124 158 122.5" fill="none" stroke="#000" stroke-opacity=".18" stroke-width=".8"/>${male?beardTop(m.beard,bcol):''}</g>
 ${hd[3](m.hair)}
 ${accOf('ear')}${accOf('eyes')}${accOf('head')}
 ${accOf('bag','cross')}${acc.clutch?`<circle cx="81" cy="346" r="11" fill="${sk}"/>${nails}`:''}${accOf('wrist')}
@@ -1055,7 +1090,7 @@ function panel(){
   if(isC(g.id)){const ci=cget(g.id.slice(2));ed=`<div class="editor"><h3>${esc(ci?ci.name:'Prenda de tu clóset')}</h3><div style="color:var(--soft)">Es una prenda de tu clóset. Cambia su forma o estilo en la pestaña “Mi clóset”.</div></div>`}
   else if(it[0]==='none')ed=`<div class="editor"><h3>Elige una prenda para darle color</h3><div style="color:var(--soft)">Toca una prenda de abajo y aquí aparecen sus colores y estampados.</div></div>`;
   else{const S=SEASONS[seasonOf(st.me)];ed=`<div class="editor"><h3>${esc(it[1])}: color y estampado</h3><div class="lbl" style="margin-top:0">Tus colores (${S.n})</div>${swatch(S.pal.map(c=>c[1]),g.c,'data-act="gc"',S.pal.map(c=>c[0]))}<div class="lbl">Todos</div>${swatch(CLR.map(c=>c[1]),g.c,'data-act="gc"',CLR.map(c=>c[0]))}<div class="row" style="margin-top:10px"><label class="chk">Exacto <input type="color" data-gcolor="1" value="${g.c}"></label></div><div class="lbl">Estampado</div>${chipRow(PATS,g.p||'solid','data-act="gp"')}${g.p&&g.p!=='solid'?`<div class="sl"><label for="ps">Tamaño</label><input type="range" id="ps" min=".5" max="2.2" step=".05" value="${g.ps||1}"><output></output></div>`:''}</div>`}
-  return ed+SECT.map(([k,n])=>{const mine=CLOSET.filter(c=>c.slot===k);return`<div class="sec"><h3>${n}<small>${k==='dress'?'reemplaza arriba y abajo':''}</small></h3><div class="chips">${CAT[k].map(([id,nm])=>`<button class="${st[k].id===id?'on':''} ${focus===k&&st[k].id===id&&id!=='none'?'focus':''}" data-act="wear" data-k="${k}" data-v="${id}" aria-pressed="${st[k].id===id}">${nm}</button>`).join('')}${mine.map(c=>`<button class="${st[k].id==='c:'+c.id?'on':''}" data-act="wear" data-k="${k}" data-v="c:${c.id}" aria-pressed="${st[k].id==='c:'+c.id}">★ ${esc(c.name)}</button>`).join('')}</div></div>`}).join('');
+  return ed+SECT.map(([k,n])=>{const mine=CLOSET.filter(c=>c.slot===k);return`<div class="sec"><h3>${n}<small>${k==='dress'?'reemplaza arriba y abajo':''}</small></h3><div class="chips">${CAT[k].map(([id])=>`<button class="${st[k].id===id?'on':''} ${focus===k&&st[k].id===id&&id!=='none'?'focus':''}" data-act="wear" data-k="${k}" data-v="${id}" aria-pressed="${st[k].id===id}">${gName(k,id)}</button>`).join('')}${mine.map(c=>`<button class="${st[k].id==='c:'+c.id?'on':''}" data-act="wear" data-k="${k}" data-v="c:${c.id}" aria-pressed="${st[k].id==='c:'+c.id}">★ ${esc(c.name)}</button>`).join('')}</div></div>`}).join('');
  }
  if(tab==='closet'){
   WC=wearCounts();
@@ -1073,7 +1108,7 @@ function panel(){
   <div class="editor trip-cta"><h3>¿Te vas de viaje?</h3><p style="margin:0 0 10px">Dime cuántos días, el clima y qué vas a hacer: te armo la maleta y un look por día.</p>${TRIP?`<p class="hint" style="margin:0 0 10px">Tu última maleta: ${esc(TRIP.form.dest||'viaje')}, ${TRIP.form.days} días · ${TRIP.list.filter(x=>x.done).length}/${TRIP.list.length} prendas empacadas.</p>`:''}<button class="pri" data-lk="trip">${TRIP?'Ver mi maleta':'Armar maleta'}</button></div>
   <div class="sec"><h3>Mis looks<small>${LOOKS.length?LOOKS.length+' guardado'+(LOOKS.length===1?'':'s'):''}</small></h3>${LOOKS.length?`<div class="looks">${LOOKS.map(l=>`<div class="lk"><button class="im" data-lk="wear" data-v="${l.id}" aria-label="Probar ${esc(l.name)}">${miniSvg(l.look)}</button><b>${esc(l.name)}</b> <div class="row"><button data-lk="dl" data-v="${l.id}" aria-label="Descargar ${esc(l.name)}">Imagen</button><button data-lk="del" data-v="${l.id}" aria-label="Borrar ${esc(l.name)}">Borrar</button></div></div>`).join('')}</div>`:'<p class="hint">Todavía no guardaste looks. Arma uno, ponle nombre arriba y toca “Guardar look”.</p>'}</div>
   <div class="sec"><h3>Calendario<small>toca un día</small></h3>${calendar()}</div>`;
- if(tab==='hair')return`<div class="sec"><h3>Peinado</h3>${chipRow(HAIR.map(h=>[h[0],h[1]]),st.hairdo,'data-act="hair"')}</div>
+ if(tab==='hair')return`<div class="sec"><h3>Peinado</h3>${chipRow(hairList(st.me),st.hairdo,'data-act="hair"')}</div>${st.me.sex==='m'?`<div class="sec"><h3>Barba</h3>${chipRow(BEARDS,st.me.beard||'none','data-act="mev" data-k="beard"')}</div>`:''}
   <div class="editor"><h3>Color de pelo</h3>${swatch(HAIRC,st.me.hair,'data-act="me" data-k="hair"')}<div class="row" style="margin-top:10px"><label class="chk">Exacto <input type="color" data-mecolor="hair" value="${st.me.hair}"></label></div></div>`;
  if(tab==='extras'){
   const isCF=isC(focus),fa=isCF?null:ACC.find(a=>a[0]===focus);
@@ -1083,16 +1118,19 @@ function panel(){
  }
  const m=st.me,sk=seasonOf(m),S=SEASONS[sk],auto=guessSeason(m),bo=bodyOf(m),good=CLOSET.filter(c=>suit(c.color,m)==='good').length;
  const pct=(id,lab,min,max,v)=>`<div class="sl"><label for="${id}">${lab}</label><input type="range" id="${id}" min="${min}" max="${max}" step="0.01" value="${v}"><output></output></div>`;
+ const male=m.sex==='m';
  return`<div class="cta" style="grid-template-columns:1fr"><button class="pri" data-act="openme">Crear mi avatar con una foto<small>Saca tus colores reales de una foto y ajusta lo demás.</small></button></div>
+ <div class="sec"><h3>Avatar<small>cambia el cuerpo, la cara y las ideas de ropa</small></h3>${chipRow([['f','Mujer'],['m','Hombre']],m.sex||'f','data-act="sex"')}</div>
  <div class="editor"><h3>Tono de piel</h3>${swatch(SKIN,m.skin,'data-act="me" data-k="skin"')}<div class="row" style="margin-top:10px"><label class="chk">Exacto <input type="color" data-mecolor="skin" value="${m.skin}"></label></div>
  <div class="lbl">Ojos</div>${swatch(EYES,m.eyes,'data-act="me" data-k="eyes"')}
  <div class="lbl">Labios</div>${swatch(LIPS,m.lips,'data-act="me" data-k="lips"')}
  <div class="lbl">Uñas</div>${swatch(NAILS,m.nails,'data-act="me" data-k="nails"')}</div>
+ ${male?`<div class="sec"><h3>Barba</h3>${chipRow(BEARDS,m.beard||'none','data-act="mev" data-k="beard"')}</div>`:''}
  <div class="editor"><h3>Tus colores: ${S.n} <small style="font:600 14px Manrope,sans-serif;color:var(--soft)">${S.sub}</small></h3><p style="margin:0 0 4px">${esc(S.d)} Joyería en ${S.metal.toLowerCase()}.${CLOSET.length?` En tu clóset, ${good} de ${CLOSET.length} prenda${CLOSET.length===1?'':'s'} están en tu paleta.`:''}</p>
  <div class="lbl">Te favorecen · tócalo para teñir tu prenda</div>${swatch(S.pal.map(p=>p[1]),'','data-act="palc"',S.pal.map(p=>p[0]))}
  <div class="lbl">Mejor lejos de la cara</div><div class="sw nope">${S.avoid.map(p=>`<span title="${p[0]}" style="background:${p[1]}" role="img" aria-label="${p[0]}"></span>`).join('')}</div>
  <div class="lbl">Tu estación (la calculo con tu piel y tu pelo)</div>${chipRow([['','Automática'],...Object.entries(SEASONS).map(([k,v])=>[k,v.n])],m.season||'','data-act="mev" data-k="season"',auto)}</div>
- <div class="editor"><h3>Tu cuerpo</h3><div class="lbl" style="margin-top:0">Silueta</div>${chipRow(BODIES.map(b=>[b[0],b[1]]),m.body,'data-act="body"',st.bodySug)}
+ <div class="editor"><h3>Tu cuerpo</h3><div class="lbl" style="margin-top:0">Silueta</div>${chipRow(bodyChoices(m),m.body,'data-act="body"',st.bodySug)}
  ${pct('height','Estatura',.9,1.08,m.height||1)}${pct('sh','Hombros',.85,1.2,m.sh||1)}${pct('wa','Cintura',.82,1.22,m.wa||1)}${pct('hi','Caderas',.85,1.25,m.hi||1)}${pct('frame','Complexión',.88,1.2,m.frame)}
  ${bo?`<div class="tip2"><b>Lo que mejor le va a tu silueta ${bo[1].toLowerCase()}</b><ul>${bo[3].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'<p class="hint">Elige tu silueta y te digo qué cortes te favorecen. “Vísteme” también los tiene en cuenta.</p>'}</div>
  <div class="sec"><h3>Forma de la cara</h3>${chipRow(FACES.map(f=>[f[0],f[1]]),m.face,'data-act="mev" data-k="face"')}</div>
@@ -1102,7 +1140,7 @@ function panel(){
  </div>`;
 }
 function caption(s){
- const nm=k=>{const g=s[k];if(isC(g.id)){const c=cget(g.id.slice(2));return c?c.name:''}const it=item(k,g.id);if(it[0]==='none')return'';return`${it[1]} ${colorFor(it[1],g.c)}${g.p&&g.p!=='solid'?' de '+PATS.find(p=>p[0]===g.p)[1].toLowerCase():''}`};
+ const nm=k=>{const g=s[k];if(isC(g.id)){const c=cget(g.id.slice(2));return c?c.name:''}const it=item(k,g.id);if(it[0]==='none')return'';const n=gName(k,g.id,s.me);return`${n} ${colorFor(n,g.c)}${g.p&&g.p!=='solid'?' de '+PATS.find(p=>p[0]===g.p)[1].toLowerCase():''}`};
  const parts=(s.dress.id!=='none'?['dress']:['top','bottom']).concat(['outer','shoes']).map(nm).filter(Boolean);
  const ac=Object.keys(s.acc).map(id=>isC(id)?(cget(id.slice(2))||{}).name:(ACC.find(a=>a[0]===id)||[])[1]).filter(Boolean).map(x=>x.toLowerCase());
  return parts.join(' · ')+(ac.length?' · '+ac.join(', '):'');
@@ -1126,6 +1164,7 @@ function render(){
  $('tabs').innerHTML=TABS.map(([k,n])=>`<button role="tab" aria-selected="${tab===k}" class="${tab===k?'on':''}" data-tab="${k}">${n}${k==='closet'&&CLOSET.length?` (${CLOSET.length})`:''}</button>`).join('');
  $('panel').innerHTML=panel();outs();
  $('undo').disabled=!hist.length;$('redo').disabled=!fut.length;
+ for(const o of document.querySelectorAll('#mood option[value=wedding],#evType option[value=wedding]'))o.textContent=st.me.sex==='m'?'Boda (invitado)':'Boda (invitada)';
  let introOff=false;try{introOff=localStorage.getItem('outfit-studio-intro')==='off'}catch(e){}
  $('intro').hidden=introOff||CLOSET.length>=3;
  cards();
@@ -1160,8 +1199,23 @@ function wearCloset(id){
 
 /* ================= ideas ================= */
 const pick=a=>a[Math.floor(Math.random()*a.length)];
+const MOCC={
+ work:{top:['shirt','sweater','turtle'],bottom:['pants','jeans'],outer:['blazer','coat','none'],shoes:['loafer','ankle'],acc:['watch','tie'],hair:['short','side']},
+ interview:{top:['shirt'],bottom:['pants'],outer:['blazer'],shoes:['loafer'],acc:['watch','tie'],hair:['side','short']},
+ wedding:{top:['shirt'],bottom:['pants'],outer:['blazer'],shoes:['loafer'],acc:['tie','bowtie','watch'],hair:['side','quiff','short']},
+ gala:{top:['shirt'],bottom:['pants'],outer:['blazer'],shoes:['loafer'],acc:['bowtie','watch'],hair:['side','quiff']},
+ date:{top:['shirt','tee','turtle'],bottom:['jeans','pants'],outer:['leather','blazer','none'],shoes:['ankle','loafer','sneak'],acc:['watch','chain'],hair:['quiff','crop','side']},
+ party:{top:['shirt','tee'],bottom:['jeans','pants','cargo'],outer:['leather','bomber','none'],shoes:['sneak','ankle'],acc:['watch','chain'],hair:['quiff','crop','curly']},
+ brunch:{top:['tee','shirt','sweater'],bottom:['jeans','pants','shorts'],outer:['denim','cardi','none'],shoes:['sneak','loafer'],acc:['sunnies','watch','cap'],hair:['crop','short','curly']},
+ travel:{top:['sweater','tee','hoodie'],bottom:['jeans','cargo'],outer:['bomber','puffer','coat'],shoes:['sneak'],acc:['cross','watch','cap','sunnies'],hair:['crop','short','buzz']},
+ beach:{top:['tank','tee','shirt'],bottom:['shorts'],outer:['none'],shoes:['sandal'],acc:['sunnies','cap','watch'],hair:['crop','curly','buzz']},
+ gym:{top:['tank','tee'],bottom:['shorts'],outer:['none'],shoes:['sneak'],acc:['watch','cap'],hair:['buzz','crop','short']}};
+const TIEC=['Azul marino','Burdeos','Negro','Carbón','Esmeralda'];
+const MNAMES={tank:'Camiseta sin mangas'};
+const gName=(k,id,me)=>{const it=item(k,id);return(me||st.me).sex==='m'&&MNAMES[it[0]]||it[1]};
+const tplOf=g=>isC(g.id)?(cget(g.id.slice(2))||{}).tpl:g.id;
 function fillLook(k,opt={}){
- const o=OCC[k],mine=opt.mine??$('onlyMine').checked,myc=opt.myc??$('myColors').checked,S=SEASONS[seasonOf(st.me)],bo=bodyOf(st.me);
+ const male=st.me.sex==='m',o=male?Object.assign({},OCC[k],MOCC[k],{dress:[]}):OCC[k],mine=opt.mine??$('onlyMine').checked,myc=opt.myc??$('myColors').checked,S=SEASONS[seasonOf(st.me)],bo=bodyOf(st.me);
  /* own clothes: prefer the ones in your palette */
  const C=CLIMA[opt.clima??OPTS.clima]||null,cold=C===CLIMA.cold;
  const inC=(slot,pool)=>{if(!C)return pool;const f=pool.filter(x=>C[slot].includes(x));return f.length?f:pool};
@@ -1171,11 +1225,12 @@ function fillLook(k,opt={}){
  const pickT=(pool,slot)=>{const like=bo?pool.filter(x=>bo[4].includes(x)):[];return wpick(like.length&&Math.random()<.6?like:pool,x=>PREFS.t[slot+':'+x])};
  {
   let pal=o.pal.map(hex);
+  if(male)pal=pal.filter(c=>c!==hex('Dorado')&&c!==hex('Plateado'));
   if(myc){const keep=pal.filter(c=>suit(c,st.me)!=='avoid'),fav=S.pal.map(p=>p[1]).filter(c=>!(k==='wedding'&&lum(c)>.88));pal=keep.concat(fav,fav.filter(c=>keep.some(x=>cdist2(x,c)<90)));if(pal.length<3)pal=o.pal.map(hex)}
   const pc=()=>wpick(pal,c=>PREFS.c[colorName(c)]);const c1=pc();let c2=pc();if(c2===c1)c2=pc();
   const pat=()=>Math.random()<.2&&k!=='interview'&&k!=='gala'?pick(['stripes','dots','check','floral']):'solid';
   const set=(slot,pool,color,p)=>{const m=mine?own(slot):[];if(m.length){const c=wpick(m,x=>PREFS.i[x.id]);st[slot]={id:'c:'+c.id,c:c.color,p:'solid'}}else st[slot]={id:pickT(inC(slot,pool),slot),c:color,p:p||'solid'}};
-  const hasDress=mine?own('dress').length:o.dress.length,hasSep=mine?(own('top').length||own('bottom').length):o.top.length;
+  const hasDress=male?0:mine?own('dress').length:o.dress.length,hasSep=mine?(own('top').length||own('bottom').length):o.top.length;
   const useDress=hasDress&&(!hasSep||Math.random()<(C&&!C.dress.length?.08:.45));
   if(useDress){set('dress',o.dress.length?o.dress:['aline','wrap'],c1,pat());st.top.id='none';st.bottom.id='none'}
   else{st.dress.id='none';set('top',o.top.length?o.top:['tee','blouse'],c1,pat());set('bottom',o.bottom.length?o.bottom:['jeans','midi'],c2)}
@@ -1183,12 +1238,20 @@ function fillLook(k,opt={}){
   if(C&&!C.outer.length)st.outer={id:'none',c:oc,p:'solid'};
   else if(mine&&own('outer').length&&(cold||Math.random()<.6))set('outer',[],oc);
   else{let op=o.outer;if(C){const f=op.filter(x=>C.outer.includes(x));op=f.length?f:cold?C.outer:op}st.outer={id:pick(op),c:oc,p:'solid'}}
-  set('shoes',o.shoes,pick([hex('Negro'),hex('Camel'),hex('Blanco'),c2,hex('Dorado')]));
+  set('shoes',o.shoes,pick(male?[hex('Negro'),hex('Camel'),hex('Chocolate'),hex('Blanco')]:[hex('Negro'),hex('Camel'),hex('Blanco'),c2,hex('Dorado')]));
   st.acc={};const used=new Set();
   const ownAcc=mine?CLOSET.filter(c=>c.slot==='acc'&&!c.wash).sort(()=>Math.random()-.5):[];
   for(const c of ownAcc.slice(0,3)){if(used.has(c.zone))continue;used.add(c.zone);st.acc['c:'+c.id]=c.color}
-  for(const a of [...o.acc].sort(()=>Math.random()-.5).slice(0,3-used.size)){const z=ACC.find(x=>x[0]===a)[2];if(used.has(z))continue;used.add(z);st.acc[a]=['ear','neck','wrist'].includes(z)?(myc?hex(S.metal):pick([hex('Dorado'),hex('Plateado')])):pick([hex('Negro'),hex('Camel'),hex('Chocolate'),c2])}
+  for(const a of [...o.acc].sort(()=>Math.random()-.5).slice(0,3-used.size)){const z=ACC.find(x=>x[0]===a)[2];if(used.has(z))continue;used.add(z);st.acc[a]=a==='tie'||a==='bowtie'?hex(pick(TIEC)):['ear','neck','wrist'].includes(z)?(myc?hex(S.metal):pick([hex('Dorado'),hex('Plateado')])):pick([hex('Negro'),hex('Camel'),hex('Chocolate'),c2])}
   if(o.hair)st.hairdo=pick(o.hair);
+  if(male&&(st.acc.tie||st.acc.bowtie)&&tplOf(st.top)!=='shirt'){delete st.acc.tie;delete st.acc.bowtie}
+  /* a man's formal look reads as a suit: light shirt, trousers and blazer in one dark colour */
+  if(male&&(['interview','wedding','gala'].includes(k)||k==='work'&&Math.random()<.5)){
+   const suitC=hex(pick(k==='gala'?['Negro','Azul marino']:k==='wedding'?['Azul marino','Carbón','Gris','Camel']:['Azul marino','Carbón','Gris','Negro']));
+   if(!isC(st.top.id)&&st.top.id==='shirt')st.top={id:'shirt',c:hex(pick(['Blanco','Celeste','Marfil'])),p:'solid'};
+   if(!isC(st.bottom.id))st.bottom={id:'pants',c:suitC,p:'solid'};
+   if(!isC(st.outer.id)&&st.outer.id==='blazer')st.outer={id:'blazer',c:suitC,p:'solid'};
+   if(!isC(st.shoes.id))st.shoes={id:'loafer',c:hex(pick(['Negro','Chocolate'])),p:'solid'}}
  }
 }
 /* weighted pick: what you chose before weighs more, what you passed on weighs less */
@@ -1272,7 +1335,7 @@ async function stylist(){
  if(!SAMPLE||aiBusy)return;aiBusy=true;aiText='';render();
  try{const blob=await lookBlob(st,'Mi look'),S=SEASONS[seasonOf(st.me)],bo=bodyOf(st.me),occ=OCC[$('mood').value];
   const p=`Eres una estilista personal cercana y honesta. La imagen es un avatar ilustrado (no una foto) con el look que la persona está pensando usar.
-Datos: ocasión: ${occ.n}. Momento del día: ${SLOTS.find(x=>x[0]===st.slot)[1]}. Prendas: ${caption(st)}. Colorimetría: ${S.n} (${S.sub}). ${bo?'Silueta: '+bo[1]+'.':''}
+Datos: la persona es ${st.me.sex==='m'?'un hombre':'una mujer'}. Ocasión: ${occ.n}. Momento del día: ${SLOTS.find(x=>x[0]===st.slot)[1]}. Prendas: ${caption(st)}. Colorimetría: ${S.n} (${S.sub}). ${bo?'Silueta: '+bo[1]+'.':''}
 Responde en español, en texto plano sin markdown, máximo 90 palabras: una primera línea con tu veredicto (empieza con "Sí", "Casi" o "Mejor no"), y después 3 consejos concretos, cada uno en su línea empezando con "• ". Usa solo prendas, colores y accesorios simples de nombrar.`;
   const r=await SAMPLE(p,{images:[blob],modelTier:'quick',onText:({text})=>{aiText=text;const el=$('aiOut');if(el){el.hidden=false;el.textContent=text}}});
   aiText=(r&&r.text)||aiText}
@@ -1328,7 +1391,8 @@ function tripView(){
 const pieceName=p=>p.id.startsWith('c:')?(cget(p.id.slice(2))||{}).name||'Prenda':`${item(p.slot,p.id)[1]} ${colorFor(item(p.slot,p.id)[1],p.c)}`;
 /* a small capsule that mixes and matches, then one look per day */
 function buildTrip(){
- const f=tripForm,days=Math.max(1,Math.min(14,f.days|0||1)),C=CLIMA[f.clima],S=SEASONS[seasonOf(st.me)],bo=bodyOf(st.me);
+ const male=st.me.sex==='m',okM=(k,a,fb)=>{const r=a.filter(x=>!(FEM_ONLY[k]||[]).includes(x));return r.length?r:fb};
+ const f=tripForm,days=Math.max(1,Math.min(14,f.days|0||1)),C0=CLIMA[f.clima],C=male?{...C0,top:okM('top',C0.top,['tee','shirt']),bottom:okM('bottom',C0.bottom,['jeans','pants']),dress:[],shoes:okM('shoes',C0.shoes,['sneak','loafer'])}:C0,S=SEASONS[seasonOf(st.me)],bo=bodyOf(st.me);
  const acts=f.acts.length?f.acts:['brunch'];
  const pal=S.pal.map(p=>p[1]),neut=[...pal].sort((a,b)=>lum(a)-lum(b)),dark=neut[0],light=neut[neut.length-1];
  const accents=pal.filter(c=>c!==dark&&c!==light);
@@ -1344,20 +1408,24 @@ function buildTrip(){
  const cap={top:fill('top',nTop,C.top,[light,...accents.slice(0,3),dark]),bottom:fill('bottom',nBot,C.bottom,[dark,neut[1]||dark,light]),
   outer:C.outer.length?fill('outer',1,C.outer,[neut[1]||dark]):[],shoes:fill('shoes',1,C.shoes,[dark,'#c19a6b'])};
  const dressy=acts.filter(a=>DRESSY.includes(a));
- cap.dress=dressy.length?fill('dress',dressy.length>1&&days>4?2:1,[...new Set([...C.dress,...dressy.flatMap(a=>OCC[a].dress)])].filter(Boolean),accents.length?accents:[dark]):[];
- if(dressy.length){const heels=fill('shoes',1,f.clima==='cold'?['ankle','knee']:['heels','sandal'],[dark]);if(!cap.shoes.some(x=>x.id===heels[0].id))cap.shoes.push(...heels)}
- if(acts.includes('gym'))cap.gym=[{slot:'top',id:'tank',c:'#1d1a1c'},{slot:'bottom',id:'legging',c:'#1d1a1c'},{slot:'shoes',id:'sneak',c:'#f7f5f2'}];
+ if(male&&dressy.length){cap.top.push(...fill('top',1,['shirt'],[light]));if(!cap.bottom.some(x=>x.id==='pants'||(cget((x.id||'').slice(2))||{}).tpl==='pants'))cap.bottom.push(...fill('bottom',1,['pants'],[dark]));if(!cap.outer.some(x=>x.id==='blazer'))cap.outer.push(...fill('outer',1,['blazer'],[dark]))}
+ cap.dress=dressy.length&&!male?fill('dress',dressy.length>1&&days>4?2:1,[...new Set([...C.dress,...dressy.flatMap(a=>OCC[a].dress)])].filter(Boolean),accents.length?accents:[dark]):[];
+ if(dressy.length){const heels=fill('shoes',1,male?['loafer']:f.clima==='cold'?['ankle','knee']:['heels','sandal'],[dark]);if(!cap.shoes.some(x=>x.id===heels[0].id))cap.shoes.push(...heels)}
+ if(acts.includes('gym'))cap.gym=[{slot:'top',id:'tank',c:'#1d1a1c'},{slot:'bottom',id:male?'shorts':'legging',c:'#1d1a1c'},{slot:'shoes',id:'sneak',c:'#f7f5f2'}];
  if(acts.includes('beach')&&!cap.shoes.some(x=>x.id==='sandal'))cap.shoes.push({slot:'shoes',id:'sandal',c:'#c19a6b'});
  const metal=hex(S.metal),plan=[];let ti=0,bi=0,di=0;const pairs=new Set();
  for(let d=0;d<days;d++){
   const occ=d===0||(d===days-1&&days>1)?'travel':acts[(d-(days>1?1:0))%acts.length];
   const L=clone(st);L.acc={};L.dress={id:'none',c:'#000',p:'solid'};L.slot=DRESSY.includes(occ)?'night':occ==='work'?'day':d%3===0?'morning':'day';
   const put=p=>{L[p.slot]={id:p.id,c:p.c,p:'solid'}};
-  if(occ==='gym'&&cap.gym){cap.gym.forEach(put);L.outer={id:'none',c:'#000',p:'solid'};L.acc={watch:'#1d1a1c'};L.hairdo='pony'}
+  if(occ==='gym'&&cap.gym){cap.gym.forEach(put);L.outer={id:'none',c:'#000',p:'solid'};L.acc={watch:'#1d1a1c'};if(!male)L.hairdo='pony'}
   else if(DRESSY.includes(occ)&&cap.dress.length){put(cap.dress[di++%cap.dress.length]);L.top.id='none';L.bottom.id='none';const sh=cap.shoes.find(x=>['heels','sandal','knee','ankle'].includes(x.id.startsWith('c:')?(cget(x.id.slice(2))||{}).tpl:x.id))||cap.shoes[0];put(sh);L.outer=cap.outer[0]&&f.clima!=='hot'?{id:cap.outer[0].id,c:cap.outer[0].c,p:'solid'}:{id:'none',c:'#000',p:'solid'};L.acc={drops:metal,clutch:dark}}
+  else if(male&&DRESSY.includes(occ)){const tp=x=>x.id.startsWith('c:')?(cget(x.id.slice(2))||{}).tpl:x.id;
+   put(cap.top.find(x=>tp(x)==='shirt')||cap.top[0]);put(cap.bottom.find(x=>tp(x)==='pants')||cap.bottom[0]);put(cap.shoes.find(x=>tp(x)==='loafer')||cap.shoes[0]);
+   const bl=cap.outer.find(x=>tp(x)==='blazer');L.outer=bl?{id:bl.id,c:bl.c,p:'solid'}:{id:'none',c:'#000',p:'solid'};L.acc={watch:metal,[occ==='gala'?'bowtie':'tie']:hex(pick(TIEC))}}
   else{let t,b,k=0;do{t=cap.top[ti%cap.top.length];b=cap.bottom[(bi+Math.floor(ti/cap.top.length))%cap.bottom.length];ti++;if(ti%2===0)bi++;k++}while(pairs.has(t.id+b.id)&&k<12);pairs.add(t.id+b.id);
    put(t);put(b);put(cap.shoes[0]);L.outer=cap.outer[0]&&(occ==='travel'||occ==='work'||f.clima==='cold')?{id:cap.outer[0].id,c:cap.outer[0].c,p:'solid'}:{id:'none',c:'#000',p:'solid'};
-   L.acc=occ==='beach'?{sunhat:'#e8d3a6',sunnies:'#1d1a1c',tote:'#c19a6b'}:occ==='travel'?{cross:dark,studs:metal}:{hoops:metal,tote:dark};
+   L.acc=male?(occ==='beach'?{cap:'#1f2a44',sunnies:'#1d1a1c'}:occ==='travel'?{cross:dark,watch:metal}:{watch:metal}):occ==='beach'?{sunhat:'#e8d3a6',sunnies:'#1d1a1c',tote:'#c19a6b'}:occ==='travel'?{cross:dark,studs:metal}:{hoops:metal,tote:dark};
    if(occ==='beach'){const sd=cap.shoes.find(x=>x.id==='sandal');if(sd)put(sd)}}
   delete L.me;plan.push({day:d+1,occ,look:L})}
  const items=[...cap.top,...cap.bottom,...cap.dress,...cap.outer,...cap.shoes,...(cap.gym||[])];
@@ -1418,10 +1486,12 @@ document.addEventListener('click',e=>{
   case 'acc':{if(isC(d.v)){focus=d.v;wearCloset(d.v.slice(2));break}
    const a=ACC.find(x=>x[0]===d.v);if(st.acc[d.v]&&focus!==d.v){focus=d.v;render();break}
    if(st.acc[d.v]&&focus===d.v){change(()=>delete st.acc[d.v]);break}
-   focus=d.v;change(()=>{if(ZEXCL.includes(a[2]))for(const k of Object.keys(st.acc)){const z=isC(k)?(cget(k.slice(2))||{}).zone:(ACC.find(x=>x[0]===k)||[])[2];if(z===a[2])delete st.acc[k]}st.acc[d.v]=a[2]==='ear'||a[2]==='neck'||a[2]==='wrist'?hex('Dorado'):a[2]==='eyes'?hex('Negro'):hex('Camel')});break}
+   focus=d.v;change(()=>{if(ZEXCL.includes(a[2]))for(const k of Object.keys(st.acc)){const z=isC(k)?(cget(k.slice(2))||{}).zone:(ACC.find(x=>x[0]===k)||[])[2];if(z===a[2])delete st.acc[k]}if(d.v==='tie')delete st.acc.bowtie;if(d.v==='bowtie')delete st.acc.tie;st.acc[d.v]=d.v==='tie'||d.v==='bowtie'?hex('Burdeos'):d.v==='cap'?hex('Azul marino'):a[2]==='ear'||a[2]==='neck'||a[2]==='wrist'?hex('Dorado'):a[2]==='eyes'?hex('Negro'):hex('Camel')});break}
   case 'accoff':change(()=>{for(const k of Object.keys(st.acc)){const z=isC(k)?(cget(k.slice(2))||{}).zone:(ACC.find(x=>x[0]===k)||[])[2];if(z===d.v)delete st.acc[k]}});break;
   case 'ac':change(()=>st.acc[focus]=d.v);break;
   case 'palc':{const k=[gFocus,'top','dress','outer','bottom'].find(k=>st[k]&&st[k].id!=='none'&&!isC(st[k].id));if(k)change(()=>st[k].c=d.v);break}
+  case 'sex':{if((st.me.sex||'f')===d.v)break;change(()=>{sexSwap(st.me,d.v);st.hairdo=sexHair(st.hairdo,d.v);sexOutfit(st)});
+   toast(d.v==='m'?'Listo: avatar de hombre. Vísteme y 3 ideas ahora proponen ropa de hombre.':'Listo: avatar de mujer.');break}
   case 'body':{const b=BODIES.find(x=>x[0]===d.v);change(()=>{if(st.me.body===d.v){st.me.body='';Object.assign(st.me,{sh:1,wa:1,hi:1})}else{st.me.body=d.v;Object.assign(st.me,b[2])}});break}
  }
  if(d.lk)lookAction(d,b);
@@ -1811,16 +1881,18 @@ $('meFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
  let c;try{c=toCanvas(await loadImg(f),1200)}catch(err){return}
  const an=analyzeFace(c),me=clone(st.me);
  MP={c,an,me,hair:st.hairdo,sug:null,pts:{}};
- if(an){MP.pts=an.pts;Object.assign(me,{skin:an.skin,hair:an.hair,eyes:an.eyes,lips:an.lips,face:an.face});MP.hair=an.style;MP.sug=an.style;MP.sugFace=an.face;
-  if(an.body){const b=BODIES.find(x=>x[0]===an.body.type);MP.bodySug=an.body.type;me.body=an.body.type;Object.assign(me,b[2])}
-  MP.msg='¡Listo! Tomé tus colores de la foto (mira los puntos).'+(an.body?` Por tu foto de cuerpo entero, tu silueta parece ${BODIES.find(x=>x[0]===an.body.type)[1].toLowerCase()}.`:'')+' Si algo no se parece, elige qué corregir y toca ese lugar en la foto.'}
+ if(an){const male=me.sex==='m';MP.pts=an.pts;Object.assign(me,{skin:an.skin,hair:an.hair,eyes:an.eyes,lips:male?shade(an.skin,-.2):an.lips,face:male&&an.face==='heart'?'square':an.face});MP.hair=sexHair(an.style,me.sex||'f');MP.sug=MP.hair;MP.sugFace=me.face;
+  const bt=an.body&&(!male||MBODY[an.body.type])?an.body.type:null;
+  if(bt){const b=BODIES.find(x=>x[0]===bt);MP.bodySug=bt;me.body=bt;Object.assign(me,b[2])}
+  MP.msg='¡Listo! Tomé tus colores de la foto (mira los puntos).'+(bt?` Por tu foto de cuerpo entero, tu silueta parece ${bodyOf(me)[1].toLowerCase()}.`:'')+' Si algo no se parece, elige qué corregir y toca ese lugar en la foto.'}
  else MP.msg='No encontré bien tu cara en esta foto. Toca tu mejilla para la piel, tu pelo, tus ojos y tus labios, o prueba con una foto más de frente y con más luz.';
  meTarget='skin';meView()};
 function meView(){
  $('mePick').hidden=!!MP;$('meWork').hidden=!MP;$('meSide').hidden=!MP;if(!MP)return;
  $('meTargets').innerHTML=TARGETS.map(([k,n])=>`<button class="${meTarget===k?'on':''}" data-met="${k}" aria-pressed="${meTarget===k}">${n}</button>`).join('');
  const m=MP.me;
- $('meCtl').innerHTML=`<h4>Peinado</h4>${chipRow(HAIR.map(h=>[h[0],h[1]]),MP.hair,'data-mehair="1"',MP.sug)}
+ $('meCtl').innerHTML=`<h4>Avatar</h4>${chipRow([['f','Mujer'],['m','Hombre']],m.sex||'f','data-mesex="1"')}
+  <h4>Peinado</h4>${chipRow(hairList(m),MP.hair,'data-mehair="1"',MP.sug)}${m.sex==='m'?`<h4>Barba</h4>${chipRow(BEARDS,m.beard||'none','data-mev="beard"')}`:''}
   <h4>Color de pelo</h4>${swatch([...new Set([MP.an?MP.an.hair:null,...HAIRC].filter(Boolean))],m.hair,'data-mek="hair"')}
   <h4>Tono de piel</h4><div class="row">${swatch([...new Set([MP.an?MP.an.skin:null,...SKIN].filter(Boolean))],m.skin,'data-mek="skin"')}</div>
   <div class="row" style="margin-top:8px"><button data-meadj="-.06">Más oscuro</button><button data-meadj=".06">Más claro</button></div>
@@ -1830,7 +1902,7 @@ function meView(){
   <h4>Uñas</h4>${swatch([...new Set([...NAILS,m.nails])],m.nails,'data-mek="nails"')}
   <h4>Detalles</h4><div class="row"><label class="chk"><input type="checkbox" data-metg="liner" ${m.liner?'checked':''}> Delineado</label><label class="chk"><input type="checkbox" data-metg="freckles" ${m.freckles?'checked':''}> Pecas</label><label class="chk"><input type="checkbox" data-metg="mark" ${m.mark?'checked':''}> Lunar</label></div>
   <div class="sl"><label for="meBlush">Rubor</label><input type="range" id="meBlush" min="0" max=".45" step=".01" value="${m.blush}"><output>${Math.round(m.blush*100)}</output></div>
-  <h4>Silueta</h4>${chipRow(BODIES.map(b=>[b[0],b[1]]),m.body,'data-mebody="1"',MP.bodySug)}
+  <h4>Silueta</h4>${chipRow(bodyChoices(m),m.body,'data-mebody="1"',MP.bodySug)}
   <h4>Tu estación de color</h4><p class="hint" style="margin:0 0 6px">Con estos colores te calculo: <b>${SEASONS[guessSeason(m)].n}</b> (${SEASONS[guessSeason(m)].sub}).</p>
   <div class="sl"><label for="meFrame">Complexión</label><input type="range" id="meFrame" min="0.88" max="1.2" step="0.02" value="${m.frame}"><output>${Math.round(m.frame*100)}%</output></div>`;
  $('meMsg').textContent=MP.msg;mePrev();meDraw();
@@ -1857,13 +1929,14 @@ meCv.addEventListener('pointerdown',e=>{if(!MP)return;const r=meCv.getBoundingCl
 $('meDlg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!MP)return;const d=b.dataset;
  if(d.met){meTarget=d.met;MP.msg=`Ahora toca la foto donde se vea tu ${b.textContent.toLowerCase()}.`;meView()}
  if(d.mehair){MP.hair=d.v;meView()}
+ if(d.mesex){if((MP.me.sex||'f')!==d.v){sexSwap(MP.me,d.v);MP.hair=sexHair(MP.hair,d.v)}meView()}
  if(d.mebody){const b=BODIES.find(x=>x[0]===d.v);if(MP.me.body===d.v){MP.me.body='';Object.assign(MP.me,{sh:1,wa:1,hi:1})}else{MP.me.body=d.v;Object.assign(MP.me,b[2])}meView()}
  if(d.mek){MP.me[d.mek]=d.v;meView()}
  if(d.mev){MP.me[d.mev]=d.v;meView()}
  if(d.meadj){MP.me.skin=shade(MP.me.skin,+d.meadj);meView()}});
 $('meDlg').addEventListener('change',e=>{const t=e.target;if(t.dataset.metg&&MP){MP.me[t.dataset.metg]=t.checked;mePrev()}});
 $('meDlg').addEventListener('input',e=>{const t=e.target;if(!MP)return;if(t.id==='meBlush'){MP.me.blush=+t.value;t.nextElementSibling.textContent=Math.round(t.value*100);mePrev()}if(t.id==='meFrame'){MP.me.frame=+t.value;t.nextElementSibling.textContent=Math.round(t.value*100)+'%';mePrev()}});
-$('meSave').onclick=()=>{if(!MP)return;change(()=>{st.me=clone(MP.me);st.hairdo=MP.hair;if(MP.bodySug)st.bodySug=MP.bodySug});tab='you';$('meDlg').close();render()};
+$('meSave').onclick=()=>{if(!MP)return;change(()=>{st.me=clone(MP.me);st.hairdo=MP.hair;if(MP.bodySug)st.bodySug=MP.bodySug;sexOutfit(st)});tab='you';$('meDlg').close();render()};
 
 /* ================= start ================= */
 function start(d){

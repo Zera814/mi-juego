@@ -33,6 +33,7 @@ Todo se procesa y se guarda en el navegador; las fotos no se suben a ningún sit
 - **Deshacer al borrar** prendas, looks, eventos o registros del calendario.
 - **Imagen de tu clóset** para guardar o compartir.
 - **Copia de seguridad en archivo**: descarga un archivo y ábrelo en otro dispositivo para recuperar todo.
+- **Avatar de hombre**: en «Tú» eliges Mujer u Hombre. El de hombre tiene cuerpo propio, barba (de unos días, corta, completa, candado o bigote), cortes de pelo (corto clásico, raya al lado, tupé, texturizado, moño bajo), corbata, corbatín, cadena y gorra; Vísteme, 3 ideas, la maleta y la estilista IA proponen ropa de hombre (traje para boda, gala y entrevista).
 - **Aviso de evento**: si tienes un evento hoy o mañana, aparece arriba con su look.
 - **Más seguro y con más espacio**: revisa todo lo que entra de copias o de la nube, y guarda el clóset en el almacenamiento grande del navegador con fotos más livianas.
 
