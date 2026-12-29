@@ -179,6 +179,9 @@ header button{background:transparent;color:#fff;border-color:rgba(255,255,255,.7
 .ced .del{min-height:36px;font-size:14px;color:var(--hot)}
 .clq{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
 .clq input{flex:1 1 180px}
+.rep .steps{margin:0 0 10px;padding-left:20px}.rep .steps li{margin:3px 0}
+.rep textarea{width:100%;min-height:110px;margin:10px 0 6px;border-radius:12px;border:1.5px solid var(--line);background:var(--chip);padding:10px 12px;font-size:15px;resize:vertical}
+#repX{width:100%;min-height:300px;border-radius:12px;border:1.5px solid var(--line);background:var(--chip);padding:10px 12px;font-size:14px}
 .buy{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
 .buy button{display:flex;gap:10px;align-items:center;text-align:left;border-radius:16px;padding:8px 12px;min-height:56px}
 .buy i{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line)}
@@ -389,6 +392,12 @@ label.tl small{color:var(--soft)}
 <footer class="band"><div class="wrap">Tu avatar, tu clóset, tus looks y tus eventos se guardan en este navegador y, si abres la app con tu cuenta de Claude, también en tu espacio privado para verlos en tus otros dispositivos. Nadie más los ve. Las fotos se procesan en tu dispositivo. “Copia de seguridad” te los lleva a cualquier lado. En iPhone: Compartir → “Agregar a inicio” para tenerla como app.</div></footer>
 
 <div class="toast" id="toast" role="status" hidden><span id="toastT"></span><button id="toastU">Deshacer</button><button id="toastX" aria-label="Cerrar aviso">×</button></div>
+<dialog id="repDlg">
+  <h3 style="font-size:24px;margin-bottom:10px">Instrucciones para tu IA</h3>
+  <p style="margin-top:0">Cópialas completas y pégalas en ChatGPT, Gemini, Claude u otra IA, junto con una foto de tu cara y otra de cuerpo entero.</p>
+  <textarea id="repX" readonly spellcheck="false" aria-label="Instrucciones para la IA"></textarea>
+  <div class="row" style="margin-top:12px;justify-content:flex-end"><span id="repDMsg" style="flex:1;font-size:14px;color:var(--soft)"></span><button id="repCopy" class="pri">Copiar</button><button id="repClose">Cerrar</button></div>
+</dialog>
 <dialog id="dlg">
   <h3 id="dlgT" style="font-size:24px;margin-bottom:10px"></h3>
   <p id="dlgP" style="margin-top:0"></p>
@@ -821,11 +830,11 @@ function cleanLook(src,withMe){
  o.acc={};if(s.acc&&typeof s.acc==='object')for(const[id,c]of Object.entries(s.acc))if(id.startsWith('c:')?IDRE.test(id.slice(2)):ACC.some(a=>a[0]===id))o.acc[id]=okHex(c,'#c9a646');
  o.slot=oneOf(s.slot,SLOTS.map(x=>x[0]),'day');o.hairdo=oneOf(s.hairdo,HAIR.map(x=>x[0]),DEF.hairdo);
  if(s.bodySug)o.bodySug=oneOf(s.bodySug,BODIES.map(b=>b[0]),undefined);
- if(withMe){const m=s.me&&typeof s.me==='object'?s.me:{},D=DEF.me;
+ if(withMe){const m=s.me&&typeof s.me==='object'?s.me:{},D=DEF.me,ai=cleanAi(m.ai);syncAi(ai);
   o.me={skin:okHex(m.skin,D.skin),hair:okHex(m.hair,D.hair),eyes:okHex(m.eyes,D.eyes),lips:okHex(m.lips,D.lips),nails:m.nails===''?'':okHex(m.nails,''),
    frame:okNum(m.frame,.88,1.2,1),blush:okNum(m.blush,0,.45,D.blush),height:okNum(m.height,.9,1.08,1),sh:okNum(m.sh,.85,1.2,1),wa:okNum(m.wa,.82,1.22,1),hi:okNum(m.hi,.85,1.25,1),
    face:oneOf(m.face,FACES.map(f=>f[0]),'oval'),brows:oneOf(m.brows,BROWS.map(b=>b[0]),'natural'),liner:!!m.liner,mark:!!m.mark,freckles:!!m.freckles,
-   season:oneOf(m.season,['',...Object.keys(SEASONS)],''),body:oneOf(m.body,['',...BODIES.map(b=>b[0])],''),sex:oneOf(m.sex,['f','m'],'f'),beard:oneOf(m.beard,BEARDS.map(b=>b[0]),'none')}}
+   season:oneOf(m.season,['',...Object.keys(SEASONS)],''),body:oneOf(m.body,['',...BODIES.map(b=>b[0])],''),sex:oneOf(m.sex,['f','m'],'f'),beard:oneOf(m.beard,BEARDS.map(b=>b[0]),'none'),...(ai?{ai}:{})}}
  return o}
 function cleanEvent(e){if(!e||typeof e!=='object'||!DATERE.test(e.date))return null;
  return{id:IDRE.test(e.id)?e.id:'e'+Math.random().toString(36).slice(2,9),name:okStr(e.name,60,'Evento')||'Evento',date:e.date,time:/^\d{2}:\d{2}$/.test(e.time)?e.time:'',type:oneOf(e.type,Object.keys(OCC),'work'),look:cleanLook(e.look),...(e.sample?{sample:1}:{})}}
@@ -1121,6 +1130,7 @@ function panel(){
  const male=m.sex==='m';
  return`<div class="cta" style="grid-template-columns:1fr"><button class="pri" data-act="openme">Crear mi avatar con una foto<small>Saca tus colores reales de una foto y ajusta lo demás.</small></button></div>
  <div class="sec"><h3>Avatar<small>cambia el cuerpo, la cara y las ideas de ropa</small></h3>${chipRow([['f','Mujer'],['m','Hombre']],m.sex||'f','data-act="sex"')}</div>
+ ${repCard(m)}
  <div class="editor"><h3>Tono de piel</h3>${swatch(SKIN,m.skin,'data-act="me" data-k="skin"')}<div class="row" style="margin-top:10px"><label class="chk">Exacto <input type="color" data-mecolor="skin" value="${m.skin}"></label></div>
  <div class="lbl">Ojos</div>${swatch(EYES,m.eyes,'data-act="me" data-k="eyes"')}
  <div class="lbl">Labios</div>${swatch(LIPS,m.lips,'data-act="me" data-k="lips"')}
@@ -1330,6 +1340,112 @@ async function goRealistic(){
 let realG=[];
 $('realDl').onclick=async()=>{let i=0;for(const x of realG){const blob=await (await fetch(x.url)).blob();await saveBlob(blob,fileName(x.name)+'.jpg');i++}$('realMsg').textContent=i?`Descargué ${i} foto${i===1?'':'s'}.`:''};
 $('realX').onclick=()=>$('realDlg').close();
+/* ================= AI colour report: copy a prompt, paste the AI's answer back ================= */
+const REP_OCC=[['brunch','Desayuno o brunch','brunch','morning',/desayuno|brunch/],['cafe','Cafecito','brunch','day',/cafe/],['noche','Salida de noche','party','night',/noche|salida|fiesta/],
+ ['trabajo','Trabajo','work','day',/trabajo|oficina/],['cita','Cita','date','evening',/cita/],['boda','Boda o evento formal','wedding','evening',/boda|formal|gala|evento/],['viaje','Viaje o fin de semana','travel','day',/viaje|fin de semana|finde|paseo/]];
+const REP_BODY_F=[['reloj','hour','reloj de arena'],['pera','pear','pera'],['triangulo','inv','triangulo invertido'],['rectangulo','rect','rectangulo'],['manzana','apple','manzana']];
+const REP_BODY_M=[['atletico','inv','atletico'],['rectangulo','rect','rectangulo'],['redondeado','apple','redondeado']];
+const plain=t=>norm(t).replace(/[^a-z0-9 ]/g,'');
+function repVocab(male){
+ const g=[];for(const k of SL)for(const[id,n]of CAT[k]){if(id==='none'||male&&(k==='dress'||(FEM_ONLY[k]||[]).includes(id)))continue;g.push(plain(male&&MNAMES[id]||n))}
+ const a=ACC.filter(x=>!male||!FEM_ONLY.acc.includes(x[0])).map(x=>plain(x[1]));return{g:[...new Set(g)],a:[...new Set(a)]}}
+function repPrompt(male){
+ const v=repVocab(male),bodies=(male?REP_BODY_M:REP_BODY_F).map(b=>b[2]).join(', ');
+ return`Eres un asesor de imagen experto en colorimetría y estilismo. Te envío dos fotos mías: 1) mi cara de frente, con luz natural; 2) mi cuerpo entero, de frente. Soy ${male?'un hombre':'una mujer'}.
+
+Analiza las fotos y respóndeme aquí en el chat, SOLO EN TEXTO (sin imágenes, sin archivos, sin tablas), en español, con estas secciones:
+1. Mi colorimetría: subtono (cálido, frío o neutro), contraste (alto, medio o bajo) y mi estación (primavera, verano, otoño o invierno) con su variante. Explica en 2 o 3 frases por qué.
+2. Colores que me favorecen: 12 colores, cada uno con su nombre y su código hexadecimal (por ejemplo: Terracota #B8552F).
+3. Colores que debo evitar cerca de la cara: 6 colores con nombre y código hexadecimal, y por qué.
+4. Metales, estampados y ${male?'cuidado de piel, barba y pelo':'maquillaje'} que más me favorecen.
+5. Mi tipo de cuerpo (${bodies}) y los cortes que más me favorecen.
+6. Un atuendo completo para cada ocasión, con prendas, colores, zapatos y accesorios, y una frase de por qué funciona: desayuno o brunch, un cafecito, salida de noche, trabajo u oficina, cita, ${male?'boda o evento formal (invitado)':'boda o evento formal (invitada)'}, viaje o fin de semana.
+
+Al final de tu respuesta agrega una sección llamada "Código para Outfit studio" con este formato EXACTO: en líneas cortas, sin tildes, con estas mismas palabras clave y con tus resultados en lugar del ejemplo:
+
+OUTFITSTUDIO INICIO
+estacion: otono
+subtono: calido
+contraste: medio
+metal: dorado
+cuerpo: ${male?'rectangulo':'pera'}
+favorecen: #C19A6B #6B6B3A #B8552F (los 12 colores)
+evitar: #D6246E #CFE3F2 (los 6 colores)
+look: brunch | ${male?'camisa #F2D479 | jeans #4A6C96 | mocasines #C19A6B | reloj #C9A646':'blusa #F2D479 | jeans #4A6C96 | mocasines #C19A6B | aros #C9A646'}
+look: cafe | ...
+look: noche | ...
+look: trabajo | ...
+look: cita | ...
+look: boda | ...
+look: viaje | ...
+OUTFITSTUDIO FIN
+
+Reglas del código:
+- estacion: primavera, verano, otono o invierno. cuerpo: ${(male?REP_BODY_M:REP_BODY_F).map(b=>b[0]).join(', ')}. metal: dorado, plateado o ambos.
+- En cada look escribe cada prenda seguida de su color en hexadecimal, separadas por |. Puedes agregar rayas, lunares, cuadros o flores después del color.
+- Usa solo estas prendas: ${v.g.join(', ')}.
+- Accesorios (opcionales): ${v.a.join(', ')}.`}
+
+/* --- the report's text → season, palette, body and one look per occasion --- */
+function repLook(seg,male){
+ const v=[];for(const k of SL)for(const[id,n]of CAT[k])if(id!=='none')v.push([k,id,n],...(male&&MNAMES[id]?[[k,id,MNAMES[id]]]:[]));for(const a of ACC)v.push(['acc',a[0],a[1]]);
+ const syn=[['bottom','jeans','jean'],['bottom','pants','pantalon de vestir'],['bottom','pants','chino'],['shoes','sneak','zapatillas'],['shoes','sneak','deportivos'],['shoes','sneak','sneakers'],['shoes','loafer','zapatos'],['shoes','loafer','oxford'],['shoes','ankle','botas'],['shoes','heels','zapatos de tacon'],['shoes','heels','stilettos'],['shoes','sandal','chanclas'],
+  ['top','sweater','jersey'],['top','sweater','sweater'],['top','tee','polo'],['top','tee','t-shirt'],['top','tee','playera'],['top','shirt','guayabera'],['top','shirt','camisa de vestir'],['outer','blazer','saco'],['outer','blazer','americana'],['outer','coat','abrigo'],['outer','denim','chaqueta de mezclilla'],['outer','leather','chaqueta de piel'],['outer','cardi','cardigan'],['outer','trench','trench'],
+  ['dress','aline','vestido'],['bottom','midi','falda'],['bottom','jeans','mezclilla'],['acc','pend','collar'],['acc','studs','aretes'],['acc','tote','bolso'],['acc','tote','cartera'],['acc','cross','bolso cruzado'],['acc','clutch','sobre'],['acc','belt','cinto'],['acc','bangle','pulsera'],['acc','sunnies','lentes de sol'],['acc','glasses','lentes'],['acc','watch','reloj']];
+ const stem=t=>' '+plain(t).replace(/-/g,' ').split(/\s+/).filter(Boolean).map(w=>w.replace(/(es|s|e)$/,'')).join(' ')+' ';
+ const V=[...v,...syn].map(([k,id,n])=>({k,id,n:stem(n)})).sort((a,b)=>b.n.length-a.n.length);
+ const L={top:{id:'none',c:'#888888',p:'solid'},bottom:{id:'none',c:'#888888',p:'solid'},dress:{id:'none',c:'#888888',p:'solid'},outer:{id:'none',c:'#888888',p:'solid'},shoes:{id:'none',c:'#888888',p:'solid'},acc:{}};
+ let n=0;
+ for(const part of seg.split(/\||\n|;|·/)){const hx=(part.match(/#[0-9a-fA-F]{6}\b/)||[])[0];const txt=part.replace(/#[0-9a-fA-F]{6}\b/g,' ');const s=stem(txt);const hit=V.find(x=>s.includes(x.n));if(!hit)continue;
+  if(male&&(hit.k==='dress'||(FEM_ONLY[hit.k]||[]).includes(hit.id)))continue;
+  let c=hx?hx.toLowerCase():null;if(!c){const cn=[...CLR.map(x=>[plain(x[0]),x[1]]),...CNAMES.map(x=>[plain(x[0]),x[1]])].sort((a,b)=>b[0].length-a[0].length).find(x=>(' '+plain(txt)+' ').includes(' '+x[0]+' '));c=cn?cn[1]:null}
+  if(hit.k==='acc'){if(!Object.keys(L.acc).some(id=>(ACC.find(a=>a[0]===id)||[])[2]===(ACC.find(a=>a[0]===hit.id)||[])[2]&&ZEXCL.includes((ACC.find(a=>a[0]===id)||[])[2])))L.acc[hit.id]=c||'#c9a646';n++;continue}
+  const pt=/rayas/.test(plain(txt))?'stripes':/lunares/.test(plain(txt))?'dots':/cuadros/.test(plain(txt))?'check':/flor/.test(plain(txt))?'floral':'solid';
+  if(L[hit.k].id!=='none'&&hit.k==='top'&&L.outer.id==='none'&&['shirt','cardi'].includes(hit.id)){L.outer={id:hit.id==='cardi'?'cardi':'denim',c:c||'#888888',p:'solid'};n++;continue}
+  L[hit.k]={id:hit.id,c:c||'#888888',p:pt};n++}
+ if(L.dress.id!=='none'){L.top.id='none';L.bottom.id='none'}
+ return n?L:null}
+function parseReport(text,male){
+ const raw=String(text||'').replace(/\u00a0/g,' ');
+ const a=raw.search(/OUTFIT\s*STUDIO\s*INICIO/i),z=raw.search(/OUTFIT\s*STUDIO\s*FIN/i);
+ const block=a>=0?raw.slice(a,z>a?z:undefined):raw;
+ const n=norm(block).replace(/[ \t]+/g,' ');
+ const one=(re)=>{const r=n.match(re)||norm(raw).match(re);return r?r[1]:''};
+ const season={primavera:'spring',verano:'summer',otono:'autumn',invierno:'winter'}[one(/estacion\s*:?\s*\**\s*(primavera|verano|otono|invierno)/)||one(/\b(primavera|verano|otono|invierno)\b/)]||'';
+ const tone=one(/subtono\s*:?\s*\**\s*(calido|frio|neutro|oliva)/),contrast=one(/contraste\s*:?\s*\**\s*(alto|medio|bajo)/),metal=one(/metal(?:es)?\s*:?\s*\**\s*(dorado|plateado|ambos|oro|plata|rosado|cobre)/);
+ const bw=one(/cuerpo\s*:?\s*\**\s*(reloj|pera|triangulo|rectangulo|manzana|atletico|redondeado|ovalado)/);
+ const body=([...REP_BODY_F,...REP_BODY_M,['ovalado','apple','']].find(b=>b[0]===bw)||[])[1]||'';
+ const list=(key,stop)=>{const r=n.match(new RegExp(key+'[^:]*:([\\s\\S]*?)(?='+stop+'|$)'));return r?[...new Set((r[1].match(/#[0-9a-f]{6}\b/g)||[]))]:[]};
+ const good=list('favorecen','evitar|look\\s*:|outfitstudio|cuerpo\\s*:|metal'),avoid=list('evitar','look\\s*:|outfitstudio|favorecen|cuerpo\\s*:|metal');
+ const looks=[];for(const seg of n.split(/look\s*:/).slice(1)){const lab=seg.split('|')[0];const o=REP_OCC.find(x=>x[4].test(lab));if(!o||looks.some(l=>l.o[0]===o[0]))continue;const L=repLook(seg.slice(lab.length),male);if(L)looks.push({o,L})}
+ return{season,tone,contrast,metal,body,good,avoid,looks,found:a>=0}}
+let repMsg='',repDraft='';
+function syncAi(ai){if(ai&&ai.good.length>=3){const S=SEASONS[ai.season]||{};const nm=h=>{const c=colorName(h);return c[0].toUpperCase()+c.slice(1)};
+ const AC={calido:'cálido',frio:'frío'};SEASONS.ai={n:'Tu informe',sub:[S.n?S.n.toLowerCase():'',AC[ai.tone]||ai.tone,ai.contrast?'contraste '+ai.contrast:''].filter(Boolean).join(' · ')||'de tu IA',d:`Colores sacados del informe que te hizo la IA${ai.date?' el '+fmtDate(ai.date):''}.`,metal:ai.metal==='plateado'?'Plateado':ai.metal==='dorado'?'Dorado':(S.metal||'Dorado'),
+  pal:ai.good.map(h=>[nm(h),h]),avoid:(ai.avoid.length?ai.avoid:(S.avoid||[]).map(p=>p[1])).map(h=>[nm(h),h])}}else delete SEASONS.ai}
+function cleanAi(a){if(!a||typeof a!=='object')return null;const hx=x=>(Array.isArray(x)?x:[]).map(c=>okHex(c,null)).filter(Boolean).slice(0,16);const good=hx(a.good);if(good.length<3)return null;
+ return{season:oneOf(a.season,Object.keys(SEASONS).filter(k=>k!=='ai').concat(''),''),tone:oneOf(a.tone,['calido','frio','neutro','oliva',''],''),contrast:oneOf(a.contrast,['alto','medio','bajo',''],''),metal:oneOf(a.metal,['dorado','plateado','ambos','oro','plata','rosado','cobre',''],''),good,avoid:hx(a.avoid).slice(0,10),date:DATERE.test(a.date)?a.date:today()}}
+function applyReport(text){
+ const male=st.me.sex==='m',r=parseReport(text,male);
+ if(r.good.length<3&&!r.looks.length){repMsg=r.found?'Encontré el código, pero no trae colores ni looks que pueda leer.':'No encontré colores en ese texto. Copia la respuesta completa de la IA, incluido el “Código para Outfit studio” del final.';render();return false}
+ const ai=cleanAi({season:r.season,tone:r.tone,contrast:r.contrast,metal:r.metal==='oro'?'dorado':r.metal==='plata'?'plateado':r.metal,good:r.good,avoid:r.avoid,date:today()});
+ change(()=>{if(ai){st.me.ai=ai;syncAi(ai);st.me.season='ai'}else if(r.season)st.me.season=r.season;
+  if(r.body&&(!male||MBODY[r.body])){const b=BODIES.find(x=>x[0]===r.body);st.me.body=r.body;Object.assign(st.me,b[2])}
+  if(r.looks.length){const f=r.looks[0].L;for(const k of SL)st[k]=clone(f[k]);st.acc=clone(f.acc);st.slot=r.looks[0].o[3]}});
+ LOOKS=LOOKS.filter(l=>!l.id.startsWith('ai_'));
+ for(const {o,L} of [...r.looks].reverse())LOOKS.unshift({id:'ai_'+o[0],name:`${o[1]} · informe IA`,look:cleanLook(Object.assign(L,{slot:o[3],hairdo:st.hairdo})),created:today()});
+ repMsg=`Listo: ${ai?`tu paleta de ${ai.good.length} colores${ai.avoid.length?` y ${ai.avoid.length} a evitar`:''}`:'tu estación'}${r.body?', tu silueta':''}${r.looks.length?` y ${r.looks.length} look${r.looks.length===1?'':'s'} guardados en “Mis looks”`:''}.${r.looks.length<7?' Algunas ocasiones no se pudieron leer.':''}`;
+ save();render();return true}
+function repCard(m){const ai=m.ai,male=m.sex==='m';
+ return`<div class="editor rep"><h3>Tu informe de colores con IA</h3>
+ <ol class="steps"><li><b>Copia las instrucciones</b> con el botón de abajo.</li><li>Abre la IA que prefieras (ChatGPT, Gemini, Claude…), <b>pega las instrucciones</b> y adjunta <b>2 fotos</b>: tu cara de frente con luz natural y tu cuerpo entero.</li><li><b>Copia toda su respuesta</b>, pégala aquí abajo y toca “Aplicar a mi avatar”.</li></ol>
+ <div class="row"><button class="pri" data-rep="copy">Copiar instrucciones</button><button data-rep="see">Ver instrucciones</button></div>
+ <textarea id="repText" rows="5" placeholder="Pega aquí la respuesta de la IA…" aria-label="Respuesta de la IA" spellcheck="false">${esc(repDraft)}</textarea>
+ <div class="row"><button class="pri" data-rep="apply">Aplicar a mi avatar</button></div>
+ <p class="hint" role="status">${esc(repMsg)||`Las instrucciones son para ${male?'hombre':'mujer'}, según tu avatar. La respuesta se lee aquí, en tu dispositivo.`}</p>
+ ${ai?`<div class="lbl">Te favorecen (${esc(SEASONS.ai?SEASONS.ai.sub:'')})</div>${swatch(ai.good,'','data-act="palc"',ai.good.map(h=>colorName(h)))}${ai.avoid.length?`<div class="lbl">Mejor lejos de la cara</div><div class="sw nope">${ai.avoid.map(h=>`<span title="${esc(colorName(h))}" style="background:${h}" role="img" aria-label="${esc(colorName(h))}"></span>`).join('')}</div>`:''}
+ <div class="row" style="margin-top:10px">${LOOKS.some(l=>l.id.startsWith('ai_'))?'<button data-rep="looks">Ver los looks del informe</button>':''}<button data-rep="clear">Quitar el informe</button></div>`:''}</div>`}
+
 /* ---------- stylist opinion (Claude, only when the page offers it) ---------- */
 async function stylist(){
  if(!SAMPLE||aiBusy)return;aiBusy=true;aiText='';render();
@@ -1495,6 +1611,14 @@ document.addEventListener('click',e=>{
   case 'body':{const b=BODIES.find(x=>x[0]===d.v);change(()=>{if(st.me.body===d.v){st.me.body='';Object.assign(st.me,{sh:1,wa:1,hi:1})}else{st.me.body=d.v;Object.assign(st.me,b[2])}});break}
  }
  if(d.lk)lookAction(d,b);
+ if(d.rep){
+  if(d.rep==='copy'){const t=repPrompt(st.me.sex==='m');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Instrucciones copiadas. Pégalas en tu IA junto con tus 2 fotos.')).catch(()=>openRep(true));return}
+  if(d.rep==='see'){openRep(false);return}
+  if(d.rep==='apply'){const t=($('repText')||{}).value||'';if(!t.trim()){repMsg='Primero pega aquí la respuesta de la IA.';render();return}if(applyReport(t)){repDraft='';render()}return}
+  if(d.rep==='looks'){tab='looks';save(true);render();return}
+  if(d.rep==='clear'){const prev=clone(st.me),pl=LOOKS.filter(l=>l.id.startsWith('ai_'));change(()=>{delete st.me.ai;if(st.me.season==='ai')st.me.season='';syncAi(null)});LOOKS=LOOKS.filter(l=>!l.id.startsWith('ai_'));repMsg='';save();render();
+   toast('Quitaste el informe.',()=>{change(()=>{st.me=prev;syncAi(prev.ai)});LOOKS=pl.concat(LOOKS);save();render()});return}
+ }
  if(d.ev){
   const ev=events.find(x=>x.id===d.id);if(!ev)return;
   if(d.ev==='wear'){change(()=>{Object.assign(st,clone(ev.look),{me:st.me});fixState()});$('fig').scrollIntoView({block:'nearest'})}
@@ -1518,6 +1642,7 @@ let slideStart=null;
 document.addEventListener('toggle',e=>{const t=e.target;if(!t.matches)return;if(t.matches('details[data-ed]'))t.open?openEd.add(t.dataset.ed):openEd.delete(t.dataset.ed);if(t.matches('details.stats'))statsClosed=!t.open},true);
 document.addEventListener('pointerdown',e=>{const t=e.target;if(t.matches&&t.matches('#panel input[type=range]'))slideStart=JSON.stringify(st)});
 document.addEventListener('input',e=>{const t=e.target;if(t.closest('dialog'))return;
+ if(t.id==='repText'){repDraft=t.value;return}
  if(t.id==='clq'){closetQ=t.value;const g=$('clGrid');if(g)g.innerHTML=closetGrid();return}
  if(BODYK.includes(t.id)||t.id==='blush'){st.me[t.id]=+t.value;$('fig').innerHTML=avatar(st);outs()}
  if(t.id==='ps'){st[focus].ps=+t.value;$('fig').innerHTML=avatar(st);outs()}
@@ -1548,6 +1673,9 @@ $('restore').onclick=()=>{$('dlgT').textContent='Restaurar';$('dlgP').textConten
 $('dlgCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('dlgX').value);$('dlgMsg').textContent='Copiado.'}catch(e){$('dlgX').select();$('dlgMsg').textContent='Selecciónalo todo y cópialo a mano.'}};
 $('dlgOk').onclick=()=>{try{const d=JSON.parse($('dlgX').value);if(!d.st||!Array.isArray(d.events))throw 0;hist.push(JSON.stringify(st));load(d);save();saveCloset();for(const it of CLOSET)syncItem(it);render();dlg.close()}catch(e){$('dlgMsg').textContent='Ese código no parece correcto.'}};
 $('dlgClose').onclick=()=>dlg.close();
+function openRep(failed){$('repX').value=repPrompt(st.me.sex==='m');$('repDMsg').textContent=failed?'Tu navegador no dejó copiar solo: selecciona todo el texto y cópialo.':'';$('repDlg').showModal();if(failed)$('repX').select()}
+$('repCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('repX').value);$('repDMsg').textContent='Copiadas.'}catch(e){$('repX').select();$('repDMsg').textContent='Selecciónalo todo y cópialo a mano.'}};
+$('repClose').onclick=()=>$('repDlg').close();
 $('dlgFile').onclick=async()=>{const ok=await saveBlob(new Blob([$('dlgX').value],{type:'application/json'}),`outfit-studio-copia-${today()}.json`);$('dlgMsg').textContent=ok?'Archivo descargado.':''};
 $('dlgOpen').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>60e6){$('dlgMsg').textContent='Ese archivo es demasiado grande.';return}try{$('dlgX').value=await f.text();$('dlgOk').click()}catch(err){$('dlgMsg').textContent='No pude leer ese archivo.'}};
 
