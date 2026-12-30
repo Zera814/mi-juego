@@ -583,8 +583,8 @@ const stc=f=>/^#[0-9a-f]{6}$/i.test(f)&&lum(f)<.35?'rgba(255,255,255,.42)':'rgba
 const stitch=(d,f,w=.8)=>`<path d="${d}" fill="none" stroke="${stc(f)}" stroke-width="${w}" stroke-dasharray="2 1.6" stroke-linecap="round"/>`;
 /* each fabric has its own texture, laid over the colour or print */
 const TEX={jeans:'denim',flare:'denim',denim:'denim',shorts:'denim',cargo:'twill',pants:'wool',blazer:'wool',coat:'wool',trench:'twill',vest:'wool',
- sweater:'knit',turtle:'knit',cardi:'knit',hoodie:'fleece',leather:'leather',bomber:'satin',puffer:'satin',shirt:'linen',blouse:'linen',shirtd:'linen',wide:'linen',kimono:'satin',
- slip:'satin',gown:'satin',wrap:'satin',tee:'jersey',crop:'jersey',tank:'jersey',bodycon:'jersey',minid:'jersey',aline:'linen',legging:'jersey',midi:'linen',pleat:'satin',maxi:'linen',mini:'twill',jump:'linen'};
+ sweater:'knit',turtle:'knit',cardi:'knit',hoodie:'fleece',leather:'leather',bomber:'nylon',puffer:'nylon',shirt:'linen',blouse:'linen',shirtd:'linen',wide:'linen',kimono:'linen',
+ slip:'satin',gown:'satin',wrap:'jersey',tee:'jersey',crop:'jersey',tank:'jersey',bodycon:'jersey',minid:'jersey',aline:'linen',legging:'jersey',midi:'linen',pleat:'twill',maxi:'linen',mini:'twill',jump:'linen'};
 const texDefs=()=>{const P=(n,w,h,c)=>`<pattern id="${U}tx_${n}" width="${w}" height="${h}" patternUnits="userSpaceOnUse">${c}</pattern>`;return[
  P('denim',4,4,'<path d="M-1 1 L1 -1 M0 4 L4 0 M3 5 L5 3" stroke="#fff" stroke-opacity=".16" stroke-width="1"/><path d="M-1 3 L3 -1 M1 5 L5 1" stroke="#000" stroke-opacity=".12" stroke-width=".7"/>'),
  P('twill',5,5,'<path d="M0 5 L5 0 M-1 1 L1 -1 M4 6 L6 4" stroke="#000" stroke-opacity=".08" stroke-width="1"/>'),
@@ -593,8 +593,10 @@ const texDefs=()=>{const P=(n,w,h,c)=>`<pattern id="${U}tx_${n}" width="${w}" he
  P('fleece',5,5,'<circle cx="1.5" cy="1.5" r=".9" fill="#fff" fill-opacity=".07"/><circle cx="4" cy="3.6" r=".9" fill="#000" fill-opacity=".06"/>'),
  P('linen',3,3,'<path d="M0 .5 H3 M.5 0 V3" stroke="#000" stroke-opacity=".06" stroke-width=".6"/><path d="M0 2 H3" stroke="#fff" stroke-opacity=".06" stroke-width=".6"/>'),
  P('jersey',3,4,'<path d="M1.5 0 V4" stroke="#000" stroke-opacity=".05" stroke-width=".8"/>'),
- P('leather',46,70,'<ellipse cx="14" cy="22" rx="5" ry="20" fill="#fff" fill-opacity=".13"/><ellipse cx="36" cy="58" rx="4" ry="16" fill="#fff" fill-opacity=".09"/><circle cx="30" cy="12" r=".7" fill="#000" fill-opacity=".15"/><circle cx="8" cy="50" r=".7" fill="#000" fill-opacity=".15"/>'),
- P('satin',38,90,'<path d="M8 0 Q14 45 9 90" stroke="#fff" stroke-opacity=".16" stroke-width="5" fill="none"/><path d="M27 0 Q22 45 29 90" stroke="#fff" stroke-opacity=".08" stroke-width="3" fill="none"/>')].join('')};
+ P('leather',300,600,`<g fill="url(#${U}glint)"><ellipse cx="118" cy="222" rx="7" ry="44"/><ellipse cx="88" cy="262" rx="4" ry="40"/><ellipse cx="212" cy="262" rx="3" ry="34" opacity=".5"/><ellipse cx="170" cy="230" rx="5" ry="30" opacity=".5"/></g>`),
+ P('satin',300,600,`<g fill="url(#${U}glint)"><ellipse cx="124" cy="330" rx="9" ry="170"/><ellipse cx="92" cy="250" rx="4" ry="60"/><ellipse cx="176" cy="360" rx="5" ry="150" opacity=".55"/><ellipse cx="146" cy="470" rx="6" ry="80" opacity=".5"/></g>`),
+ P('nylon',300,600,`<g fill="url(#${U}glint)" opacity=".8"><ellipse cx="120" cy="215" rx="10" ry="30"/><ellipse cx="124" cy="255" rx="10" ry="16"/><ellipse cx="86" cy="250" rx="5" ry="50"/><ellipse cx="178" cy="220" rx="6" ry="24" opacity=".5"/></g>`),
+ `<radialGradient id="${U}glint"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".6" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`].join('')};
 const swapS=d=>{if(!SLV)return d;const L=[LS,SW],Lm=L.map(mir);
  if(SLV==='short'){if(L.includes(d))return SS;if(Lm.includes(d))return mir(SS)}
  if(SLV==='long'){if(d===SS)return LS;if(d===mir(SS))return mir(LS)}
@@ -606,11 +608,11 @@ const one=(ps,f)=>{ps=ps.map(swapS);const id=U+'c'+(CN++),P=ps.map(d=>`<path d="
  return`<g fill="${f}" stroke="${dk}" stroke-width="2.6" stroke-linejoin="round">${P}</g><g fill="${f}">${P}</g><clipPath id="${id}">${P}</clipPath><g clip-path="url(#${id})"><rect x="40" y="120" width="220" height="460" fill="url(#${U}shu)"/>${fo}</g>${cf}`};
 const crew=b=>`M100 172 L134 164 Q150 182 166 164 L200 172 Q206 230 192 ${b} L108 ${b} Q94 230 100 172 Z`;
 const vee=(b,v=204)=>`M100 172 L136 164 L150 ${v} L164 164 L200 172 Q206 230 192 ${b} L108 ${b} Q94 230 100 172 Z`;
-const SS='M114 168 Q97 167 92 184 L84 222 Q96 229 108 229 L115 196 Z';
-const LS='M114 168 Q97 167 92 184 Q80 258 70 336 Q82 340 94 338 Q101 262 117 198 Z';
+const SS='M114 168 Q95 166 90 184 L84 222 Q96 229 108 229 L115 196 Z';
+const LS='M114 168 Q95 166 90 184 Q80 258 70 336 Q82 340 94 338 Q101 262 117 198 Z';
 const WS='M114 166 Q94 164 88 182 Q75 256 66 336 Q82 341 98 338 Q104 262 121 197 Z';
-const RS='M114 168 Q97 167 92 184 Q86 226 82 266 Q94 272 107 270 Q109 232 117 198 Z';
-const SW='M114 168 Q95 166 90 184 Q77 258 68 330 Q83 334 98 332 Q103 262 119 197 Z';
+const RS='M114 168 Q95 166 90 184 Q86 226 82 266 Q94 272 107 270 Q109 232 117 198 Z';
+const SW='M114 168 Q93 165 88.5 184 Q77 258 68 330 Q83 334 98 332 Q103 262 119 197 Z';
 const WIDE='M108 280 L192 280 Q200 300 202 326 L212 550 L156 550 L150 350 L144 550 L88 550 L98 326 Q100 300 108 280 Z';
 const tank='M112 170 L126 168 Q150 200 174 168 L188 170 Q204 230 192 292 L108 292 Q96 230 112 170 Z';
 
@@ -663,7 +665,7 @@ const CAT={
   ['puffer','Chaqueta acolchada',f=>one(['M108 162 Q88 162 82 178 Q70 254 62 334 Q83 340 104 336 Q110 262 124 190 Z',mir('M108 162 Q88 162 82 178 Q70 254 62 334 Q83 340 104 336 Q110 262 124 190 Z'),'M94 166 Q150 150 206 166 Q216 240 202 306 L98 306 Q84 240 94 166 Z'],f)+[200,236,272].map(y=>ln(`M96 ${y} Q150 ${y+8} 204 ${y}`,dk,1.2,.6)).join('')+sh('M128 146 L172 146 L176 172 Q150 180 124 172 Z',f)+ln('M150 172 L150 306',dk,1.2,.7)],
   ['bomber','Bomber',f=>one([WS,'M100 170 L134 164 L146 214 L146 288 L104 288 Q94 230 100 170 Z'],f)+one([mir(WS),mir('M100 170 L134 164 L146 214 L146 288 L104 288 Q94 230 100 170 Z')],f)+two('M104 284 L146 284 L146 298 L104 298 Z',f)+two('M130 162 L146 210 L140 212 L124 166 Z','rgba(0,0,0,.18)')+ln('M146 214 L146 296','#c0c4c8',1.5)],
   ['vest','Chaleco',f=>two('M106 172 L132 164 L146 214 L146 300 L108 300 Q102 262 106 232 Q98 200 106 172 Z',f)+[236,258,280].map(y=>`<circle cx="142" cy="${y}" r="2.4" fill="${dk}"/>`).join('')],
-  ['kimono','Kimono',f=>one(['M98 170 L128 186 L114 264 L58 262 L66 196 Z','M98 168 L132 164 L142 250 L142 430 L104 430 Q100 340 104 280 Q94 220 98 168 Z'],f)+one([mir('M98 170 L128 186 L114 264 L58 262 L66 196 Z'),mir('M98 168 L132 164 L142 250 L142 430 L104 430 Q100 340 104 280 Q94 220 98 168 Z')],f)+ln('M60 252 L114 254',dk,1,.5)+ln(mir('M60 252 L114 254'),dk,1,.5)]
+  ['kimono','Kimono',f=>one(['M98 170 L128 186 Q122 226 117 262 Q90 274 60 265 Q58 228 67 195 Z','M98 168 L132 164 L142 250 L142 430 L104 430 Q100 340 104 280 Q94 220 98 168 Z'],f)+one([mir('M98 170 L128 186 Q122 226 117 262 Q90 274 60 265 Q58 228 67 195 Z'),mir('M98 168 L132 164 L142 250 L142 430 L104 430 Q100 340 104 280 Q94 220 98 168 Z')],f)+ln('M62 250 Q90 258 116 250',dk,1,.4)+ln(mir('M62 250 Q90 258 116 250'),dk,1,.4)+ln('M104 200 Q100 230 98 262',dk,1,.18)+ln(mir('M104 200 Q100 230 98 262'),dk,1,.18)]
  ],
  shoes:[
   ['none','Sin zapatos',()=>''],
@@ -786,9 +788,10 @@ const collar=f=>COL==='mao'?sh('M132 158 Q150 168 168 158 L168 168 Q150 180 132 
  COL==='open'?two('M134 162 L150 212 L124 194 L126 170 Z',f)+two('M134 162 L150 212 L140 196 Z','rgba(0,0,0,.1)'):
  two('M136 164 L150 190 L130 186 Z',f)+(COL==='button'?`<circle cx="133" cy="183" r="1.3" fill="${dk}"/><circle cx="167" cy="183" r="1.3" fill="${dk}"/>`:'');
 const beltLoops=f=>[114,132,168,186].map(x=>`<rect x="${x-1.5}" y="280" width="3" height="10" rx="1" fill="${f}" stroke="${dk}" stroke-width=".7"/>`).join('');
+const ARM_F='M101 171 Q92 174 91.5 189 Q82 262 71.5 340 L93 340 Q101 264 115 197 Z',ARM_M='M100 170 Q90.5 174 90.5 191 Q80 264 70 340 L94.5 340 Q103 266 117 199 Z';
 const HAND='M72 333 Q68 347 70.5 358 Q72.5 369 80 370 Q87.5 370 89.5 363 Q94.5 359.5 95.5 352 Q95.5 345 91 341 L90.5 332 Z';
 const HANDO=sk=>`<path d="${HAND}" fill="${sk}" stroke="rgba(30,15,20,.35)" stroke-width="2.6" stroke-linejoin="round"/>`;
-const HAND1=sk=>`<path d="${HAND}" fill="${sk}"/><path d="M90.5 341 Q95.5 345 95.5 352 Q94.5 359.5 89.5 363 Z" fill="#000" opacity=".07"/>`+ln('M76 357 L76 366',dk,.8,.35)+ln('M81 358 L81 368',dk,.8,.35)+ln('M85.5 357 L85.5 366',dk,.8,.35)+ln('M90.5 343 Q92.5 351 89.5 360',dk,.8,.32);
+const HAND1=sk=>`<path d="${HAND}" fill="${sk}"/><path d="${HAND}" fill="url(#${U}shu)"/><path d="M90.5 341 Q95.5 345 95.5 352 Q94.5 359.5 89.5 363 Z" fill="#000" opacity=".07"/>`+ln('M76 357 L76 366',dk,.8,.35)+ln('M81 358 L81 368',dk,.8,.35)+ln('M85.5 357 L85.5 366',dk,.8,.35)+ln('M90.5 343 Q92.5 351 89.5 360',dk,.8,.32);
 const FOOT='M114 546 L138 546 Q140 555 144 561 Q147 570 138 572 L114 572 Q105 571 107 562 Q111 555 114 546 Z';
 /* socks and tights: drawn on the legs, under the clothes */
 const HOSE=[['none','Ninguno'],['socks','Calcetines'],['knee','Calcetas largas'],['tights','Medias opacas'],['sheer','Medias transparentes']];
@@ -1024,12 +1027,11 @@ ${s.slot==='night'?[[40,60],[250,40],[270,120],[30,180],[220,200],[60,120]].map(
 <g class="fig" transform="translate(150 578) scale(${(fr*(m.height||1)).toFixed(3)} ${(m.height||1).toFixed(3)}) translate(-150 -578)">
 ${hd[2](m.hair)}
 ${sh(legs,sk)+sh(mir(legs),sk)}
-${hands}${male?ln('M104 187 Q90 262 82 338',sk,24.5)+ln(mir('M104 187 Q90 262 82 338'),sk,24.5):ln('M104 180 Q90 260 82 338',sk,22)+ln(mir('M104 180 Q90 260 82 338'),sk,22)}
+${hands}${one(['M100 172 Q150 158 200 172 Q206 230 190 282 Q195 300 193 326 L107 326 Q105 300 110 282 Q94 230 100 172 Z',...(male?[ARM_M,mir(ARM_M)]:[ARM_F,mir(ARM_F)])],sk)}${male?ln('M117 199 Q103 266 94.5 338','#000',1.4,.12)+ln(mir('M117 199 Q103 266 94.5 338'),'#000',1.4,.12):ln('M115 197 Q101 264 93 338','#000',1.3,.12)+ln(mir('M115 197 Q101 264 93 338'),'#000',1.3,.12)}
 ${hands2}${nails}
 ${sh(male?'M136 125 L164 125 L166 166 L134 166 Z':'M139 125 L161 125 L163 166 L137 166 Z',sk)}
 <path d="M139 136 Q150 146 161 136 L161 146 Q150 152 139 146 Z" fill="#000" opacity=".08"/>
-${sh('M100 172 Q150 158 200 172 Q206 230 190 282 Q195 300 193 326 L107 326 Q105 300 110 282 Q94 230 100 172 Z',sk)}
-${hasDress?'':male?sh('M106 280 L194 280 Q200 300 199 334 L101 334 Q100 300 106 280 Z','#7d8794')+ln('M124 212 Q136 222 148 214',dk,1,.22)+ln(mir('M124 212 Q136 222 148 214'),dk,1,.22):sh('M106 178 Q150 190 194 178 Q204 230 190 282 Q202 300 198 332 L102 332 Q98 300 110 282 Q96 230 106 178 Z','#d9c7bb')}
+${hasDress?'':male?sh('M106 280 L194 280 Q200 300 199 334 L101 334 Q100 300 106 280 Z','#7d8794')+(s.top&&s.top.id!=='none'?'':ln('M124 212 Q136 222 148 214',dk,1,.22)+ln(mir('M124 212 Q136 222 148 214'),dk,1,.22)):s.top&&s.top.id!=='none'?sh('M106 280 L194 280 Q200 300 198 332 L102 332 Q100 300 106 280 Z','#d9c7bb'):sh('M106 178 Q150 190 194 178 Q204 230 190 282 Q202 300 198 332 L102 332 Q98 300 110 282 Q96 230 106 178 Z','#d9c7bb')}
 ${two(FOOT,sk)+[[112,567],[117,569],[122,570],[127,570],[132,569]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="2.2" ry="1.6" fill="#000" opacity=".06"/><ellipse cx="${300-x}" cy="${y}" rx="2.2" ry="1.6" fill="#000" opacity=".06"/>`).join('')}
 ${hose(s.hose,legs)}
 ${hasDress?wear('dress'):s.top&&s.top.tuck&&s.bottom&&s.bottom.id!=='none'?wear('top')+wear('bottom')+(s.top.id!=='none'?ln('M110 282 Q130 276 150 282 Q170 276 190 282',dk,1,.3):''):wear('bottom')+wear('top')}
