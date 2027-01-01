@@ -723,7 +723,8 @@ function sexOutfit(s){if(s.me.sex!=='m')return;
  if(s.dress.id!=='none'&&!isC(s.dress.id)){s.top={id:'shirt',c:s.dress.c,p:'solid'};s.bottom={id:'pants',c:'#1f2a44',p:'solid'};s.dress.id='none'}
  for(const k of['top','bottom','shoes'])if(FEM_ONLY[k].includes(s[k].id))s[k].id={top:'shirt',bottom:'jeans',shoes:'loafer'}[k];
  if(s.dress.id==='none'){if(s.top.id==='none')s.top.id='tee';if(s.bottom.id==='none')s.bottom.id='jeans'}
- for(const a of Object.keys(s.acc))if(FEM_ONLY.acc.includes(a))delete s.acc[a]}
+ for(const a of Object.keys(s.acc))if(FEM_ONLY.acc.includes(a))delete s.acc[a];
+ if(s.hose&&['tights','sheer'].includes(s.hose.id))s.hose.id='none'}
 const ACC=[
  ['hoops','Aros','ear',c=>`<circle cx="113" cy="118" r="8" fill="none" stroke="${c}" stroke-width="2.6"/><circle cx="187" cy="118" r="8" fill="none" stroke="${c}" stroke-width="2.6"/>`],
  ['studs','Aretes pequeños','ear',c=>`<circle cx="113" cy="108" r="3" fill="${c}"/><circle cx="187" cy="108" r="3" fill="${c}"/>`],
@@ -1364,6 +1365,11 @@ function fillLook(k,opt={}){
    if(!isC(st.shoes.id))st.shoes={id:'loafer',c:hex(pick(['Negro','Chocolate'])),p:'solid'}}
   /* formal shirts go tucked in */
   if(!isC(st.top.id)&&['shirt','blouse'].includes(st.top.id)&&['pants','wide','midi','pleat','mini'].includes(tplOf(st.bottom))&&['work','interview','wedding','gala','date'].includes(k)&&Math.random()<.8)st.top.tuck=true;
+  /* socks and tights follow the look: white socks for the gym, tights with a skirt when it's cold, none otherwise */
+  {const legsOut=st.dress.id!=='none'&&!['gown','jump'].includes(tplOf(st.dress))||['mini','midi','pleat','shorts'].includes(tplOf(st.bottom)),shoe=tplOf(st.shoes);
+   if(k==='gym'&&shoe==='sneak')st.hose={id:'socks',c:'#f4f1ea'};
+   else if(cold&&legsOut&&!male&&shoe!=='knee')st.hose={id:'tights',c:pick(['#1d1a1c','#26324d','#6d1a2a','#5b3a29'])};
+   else st.hose={id:'none',c:(st.hose&&st.hose.c)||'#1d1a1c'}}
  }
 }
 /* weighted pick: what you chose before weighs more, what you passed on weighs less */
@@ -1708,7 +1714,7 @@ document.addEventListener('click',e=>{
   case 'openme':openMe();break;
   case 'slot':change(()=>st.slot=d.v);break;
   case 'wear':focus=d.k;gFocus=d.k;if(isC(d.v)){wearCloset(d.v.slice(2));break}
-   change(()=>{st[d.k].id=d.v;if(d.k==='dress'&&d.v!=='none'){st.top.id='none';st.bottom.id='none'}if((d.k==='top'||d.k==='bottom')&&d.v!=='none')st.dress.id='none';if(d.k==='top'&&d.v!=='none'&&st.bottom.id==='none')st.bottom.id='jeans';if(d.k==='bottom'&&d.v!=='none'&&st.top.id==='none')st.top.id='tee'});break;
+   change(()=>{const g0=st[d.k];if(g0.id!==d.v){delete g0.len;if(!SLEEVED.includes(d.v))delete g0.sl;if(!COLLARED.includes(d.v))delete g0.col;if(!CUFFED.includes(d.v))delete g0.cuff}st[d.k].id=d.v;if(d.k==='dress'&&d.v!=='none'){st.top.id='none';st.bottom.id='none'}if((d.k==='top'||d.k==='bottom')&&d.v!=='none')st.dress.id='none';if(d.k==='top'&&d.v!=='none'&&st.bottom.id==='none')st.bottom.id='jeans';if(d.k==='bottom'&&d.v!=='none'&&st.top.id==='none')st.top.id='tee'});break;
   case 'gc':change(()=>st[focus].c=d.v);break;
   case 'gp':change(()=>st[focus].p=d.v);break;
   case 'gf':change(()=>{const g=st[focus],f=d.f,v=d.v;if(f==='tuck')g.tuck=v==='1';else if((f==='fit'&&v==='reg')||(f==='cuff'&&v==='plain')||v==='')delete g[f];else g[f]=v});break;
