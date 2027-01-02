@@ -899,7 +899,9 @@ function cleanItem(it){
  const tpls=slot==='acc'?[]:CAT[slot].map(x=>x[0]);
  return{id:it.id,name:okStr(it.name,40,'Prenda')||'Prenda',slot,tpl:slot==='acc'?'':oneOf(it.tpl,tpls,tpls[1]),zone:oneOf(it.zone,Object.keys(ZONES),'bag'),
   mode:oneOf(it.mode,['fit','color','sticker'],'color'),look:oneOf(it.look,['draw','photo','flat'],'draw'),color:okHex(it.color,'#888888'),
-  tex:okImg(it.tex),cut,cutL:okImg(it.cutL),cutR:okImg(it.cutR),photo:okImg(it.photo),price:okNum(it.price,0,1e7,0),...(it.wash?{wash:true}:{}),created:DATERE.test(it.created)?it.created:today()}}
+  tex:okImg(it.tex),cut,cutL:okImg(it.cutL),cutR:okImg(it.cutR),photo:okImg(it.photo),price:okNum(it.price,0,1e7,0),...(it.wash?{wash:true}:{}),...(cleanHow(it.how)?{how:cleanHow(it.how)}:{}),created:DATERE.test(it.created)?it.created:today()}}
+/* how a closet piece is worn (fit, sleeves, collar, cuffs, tucked, length), remembered on the piece */
+function cleanHow(h){if(!h||typeof h!=='object')return null;const o={};if(FITS[h.fit])o.fit=h.fit;if(['short','long','roll'].includes(h.sl))o.sl=h.sl;if(['band','french'].includes(h.cuff))o.cuff=h.cuff;if(['button','mao','open'].includes(h.col))o.col=h.col;if(h.tuck===true)o.tuck=true;if(LENS_SK[h.len]||LENS_P[h.len])o.len=h.len;return Object.keys(o).length?o:null}
 const okGarm=(k,id)=>typeof id==='string'&&(id.startsWith('c:')?IDRE.test(id.slice(2)):CAT[k].some(x=>x[0]===id));
 function cleanLook(src,withMe){
  const s=src&&typeof src==='object'?src:{},o={};
@@ -1002,7 +1004,8 @@ function avatar(s){
   if(it.mode==='color'||!it.tex)return t[2](it.color);
   const pid=U+'t'+it.id;defs.push(`<pattern id="${pid}" patternUnits="userSpaceOnUse" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}">${img(it.tex,0,0,b.w,b.h,'none')}</pattern>`);return drape(t[2](`url(#${pid})`))};
  const wear=k=>{const g=s[k]||{},id=g.id||'none';if(id==='none')return'';let out;
-  if(id.startsWith('c:')){const it=cget(id.slice(2));if(!it||it.slot!==k)return'';out=drawItem(it)}
+  if(id.startsWith('c:')){const it=cget(id.slice(2));if(!it||it.slot!==k)return'';const tp=it.tpl,shape=it.mode!=='sticker';
+   SLV=shape&&SLEEVED.includes(tp)?g.sl||'':'';CUFF=shape&&(!SLV||SLV==='long')&&CUFFED.includes(tp)?g.cuff||'':'';COL=shape&&COLLARED.includes(tp)?g.col||'':'';out=drawItem(it);SLV=CUFF=COL=''}
   else{TX=TEX[id]||'';SLV=SLEEVED.includes(id)?g.sl||'':'';CUFF=(!SLV||SLV==='long')&&CUFFED.includes(id)?g.cuff||'':'';COL=COLLARED.includes(id)?g.col||'':'';
    out=item(k,id)[2](fill[k]);TX=SLV=CUFF=COL='';if(g.p&&g.p!=='solid')out=drape(out)}
   const tpl=id.startsWith('c:')?(cget(id.slice(2))||{}).tpl:id;
@@ -1191,7 +1194,7 @@ function panel(){
  if(tab==='clothes'){
   const g=st[focus]||st.top,it=isC(g.id)?null:item(focus,g.id);
   let ed;
-  if(isC(g.id)){const ci=cget(g.id.slice(2));ed=`<div class="editor"><h3>${esc(ci?ci.name:'Prenda de tu clóset')}</h3><div style="color:var(--soft)">Es una prenda de tu clóset. Cambia su forma o estilo en la pestaña “Mi clóset”.</div></div>`}
+  if(isC(g.id)){const ci=cget(g.id.slice(2));ed=`<div class="editor"><h3>${esc(ci?ci.name:'Prenda de tu clóset')}</h3><div style="color:var(--soft)">Es una prenda de tu clóset. Aquí eliges cómo te queda; se recuerda para la próxima vez. Su forma y estilo se cambian en “Mi clóset”.</div>${ci?fitEd(focus,Object.assign({},g,{id:ci.tpl}),ci.mode!=='sticker'):''}${ci&&ci.mode==='sticker'&&SLEEVED.includes(ci.tpl)?'<p class="hint">Con “Silueta real” la foto se usa tal cual: para cambiar mangas o cuello, elige el estilo “Estampado” o “Color liso” en “Mi clóset”.</p>':''}</div>`}
   else if(it[0]==='none')ed=`<div class="editor"><h3>Elige una prenda para darle color</h3><div style="color:var(--soft)">Toca una prenda de abajo y aquí aparecen sus colores y estampados.</div></div>`;
   else{const S=SEASONS[seasonOf(st.me)];ed=`<div class="editor"><h3>${esc(it[1])}: color y estampado</h3><div class="lbl" style="margin-top:0">Tus colores (${S.n})</div>${swatch(S.pal.map(c=>c[1]),g.c,'data-act="gc"',S.pal.map(c=>c[0]))}<div class="lbl">Todos</div>${swatch(CLR.map(c=>c[1]),g.c,'data-act="gc"',CLR.map(c=>c[0]))}<div class="row" style="margin-top:10px"><label class="chk">Exacto <input type="color" data-gcolor="1" value="${g.c}"></label></div><div class="lbl">Estampado</div>${chipRow(PATS,g.p||'solid','data-act="gp"')}${g.p&&g.p!=='solid'?`<div class="sl"><label for="ps">Tamaño</label><input type="range" id="ps" min=".5" max="2.2" step=".05" value="${g.ps||1}"><output></output></div>`:''}${fitEd(focus,g)}</div>`}
   return ed+hoseAfter(SECT.map(([k,n])=>{const mine=CLOSET.filter(c=>c.slot===k);return`<div class="sec"><h3>${n}<small>${k==='dress'?'reemplaza arriba y abajo':''}</small></h3><div class="chips">${CAT[k].map(([id])=>`<button class="${st[k].id===id?'on':''} ${focus===k&&st[k].id===id&&id!=='none'?'focus':''}" data-act="wear" data-k="${k}" data-v="${id}" aria-pressed="${st[k].id===id}">${gName(k,id)}</button>`).join('')}${mine.map(c=>`<button class="${st[k].id==='c:'+c.id?'on':''}" data-act="wear" data-k="${k}" data-v="c:${c.id}" aria-pressed="${st[k].id==='c:'+c.id}">★ ${esc(c.name)}</button>`).join('')}</div></div>`}).join(''));
@@ -1302,7 +1305,7 @@ function wearCloset(id){
    if(ZEXCL.includes(it.zone))for(const k of Object.keys(st.acc)){const z=isC(k)?(cget(k.slice(2))||{}).zone:(ACC.find(a=>a[0]===k)||[])[2];if(z===it.zone)delete st.acc[k]}
    st.acc[key]=it.color;return}
   const k=it.slot;if(st[k].id==='c:'+id){st[k].id='none';return}
-  st[k]={id:'c:'+id,c:it.color,p:'solid'};
+  st[k]=Object.assign({id:'c:'+id,c:it.color,p:'solid'},clone(it.how||{}));if(k!=='top')delete st[k].tuck;
   if(k==='dress'){st.top.id='none';st.bottom.id='none'}
   if(k==='top'||k==='bottom'){st.dress.id='none';if(k==='top'&&st.bottom.id==='none')st.bottom.id='jeans';if(k==='bottom'&&st.top.id==='none')st.top.id='tee'}
  });
@@ -1340,7 +1343,7 @@ function fillLook(k,opt={}){
   if(myc){const keep=pal.filter(c=>suit(c,st.me)!=='avoid'),fav=S.pal.map(p=>p[1]).filter(c=>!(k==='wedding'&&lum(c)>.88));pal=keep.concat(fav,fav.filter(c=>keep.some(x=>cdist2(x,c)<90)));if(pal.length<3)pal=o.pal.map(hex)}
   const pc=()=>wpick(pal,c=>PREFS.c[colorName(c)]);const c1=pc();let c2=pc();if(c2===c1)c2=pc();
   const pat=()=>Math.random()<.2&&k!=='interview'&&k!=='gala'?pick(['stripes','dots','check','floral']):'solid';
-  const set=(slot,pool,color,p)=>{const m=mine?own(slot):[];if(m.length){const c=wpick(m,x=>PREFS.i[x.id]);st[slot]={id:'c:'+c.id,c:c.color,p:'solid'}}else st[slot]={id:pickT(inC(slot,pool),slot),c:color,p:p||'solid'}};
+  const set=(slot,pool,color,p)=>{const m=mine?own(slot):[];if(m.length){const c=wpick(m,x=>PREFS.i[x.id]);st[slot]=Object.assign({id:'c:'+c.id,c:c.color,p:'solid'},clone(c.how||{}));if(slot!=='top')delete st[slot].tuck}else st[slot]={id:pickT(inC(slot,pool),slot),c:color,p:p||'solid'}};
   const hasDress=male?0:mine?own('dress').length:o.dress.length,hasSep=mine?(own('top').length||own('bottom').length):o.top.length;
   const useDress=hasDress&&(!hasSep||Math.random()<(C&&!C.dress.length?.08:.45));
   if(useDress){set('dress',o.dress.length?o.dress:['aline','wrap'],c1,pat());st.top.id='none';st.bottom.id='none'}
@@ -1545,11 +1548,11 @@ function applyReport(text){
  repMsg=`Listo: ${ai?`tu paleta de ${ai.good.length} colores${ai.avoid.length?` y ${ai.avoid.length} a evitar`:''}`:'tu estación'}${r.body?', tu silueta':''}${r.looks.length?` y ${r.looks.length} look${r.looks.length===1?'':'s'} guardados en “Mis looks”`:''}.${r.looks.length<7?' Algunas ocasiones no se pudieron leer.':''}`;
  save();render();return true}
 /* how a garment sits: fit, sleeves, collar, cuffs, tucked, length */
-function fitEd(k,g){const id=g.id,r=[];const C=(lab,list,cur,f)=>r.push(`<div class="lbl">${lab}</div>${chipRow(list,cur,`data-act="gf" data-f="${f}"`)}`);
+function fitEd(k,g,shape=true){const id=g.id,r=[];const C=(lab,list,cur,f)=>r.push(`<div class="lbl">${lab}</div>${chipRow(list,cur,`data-act="gf" data-f="${f}"`)}`);
  if(['top','outer','dress'].includes(k))C('Cómo te queda',FIT_L,g.fit||'reg','fit');
- if(SLEEVED.includes(id))C('Mangas',SLV_L,g.sl||'','sl');
- if(COLLARED.includes(id))C('Cuello',COL_L,g.col||'','col');
- if(CUFFED.includes(id)&&(!g.sl||g.sl==='long'))C('Puños',CUFF_L,g.cuff||'plain','cuff');
+ if(shape&&SLEEVED.includes(id))C('Mangas',SLV_L,g.sl||'','sl');
+ if(shape&&COLLARED.includes(id))C('Cuello',COL_L,g.col||'','col');
+ if(shape&&CUFFED.includes(id)&&(!g.sl||g.sl==='long'))C('Puños',CUFF_L,g.cuff||'plain','cuff');
  if(k==='top'&&st.bottom.id!=='none'&&st.dress.id==='none')C('¿Por dentro o por fuera?',[['0','Por fuera'],['1','Por dentro']],g.tuck?'1':'0','tuck');
  if(k==='bottom'&&SKIRTS[id])C('Largo',[['mini','Mini'],['knee','A la rodilla'],['midi','Midi'],['maxi','Larga']],g.len||Object.keys(LENS_SK).find(x=>LENS_SK[x]>=SKIRTS[id]-4),'len');
  if(k==='bottom'&&PANTS.includes(id))C('Largo',[['','Largo'],['ankle','Al tobillo'],['capri','Capri']],g.len||'','len');
@@ -1717,7 +1720,8 @@ document.addEventListener('click',e=>{
    change(()=>{const g0=st[d.k];if(g0.id!==d.v){delete g0.len;if(!SLEEVED.includes(d.v))delete g0.sl;if(!COLLARED.includes(d.v))delete g0.col;if(!CUFFED.includes(d.v))delete g0.cuff}st[d.k].id=d.v;if(d.k==='dress'&&d.v!=='none'){st.top.id='none';st.bottom.id='none'}if((d.k==='top'||d.k==='bottom')&&d.v!=='none')st.dress.id='none';if(d.k==='top'&&d.v!=='none'&&st.bottom.id==='none')st.bottom.id='jeans';if(d.k==='bottom'&&d.v!=='none'&&st.top.id==='none')st.top.id='tee'});break;
   case 'gc':change(()=>st[focus].c=d.v);break;
   case 'gp':change(()=>st[focus].p=d.v);break;
-  case 'gf':change(()=>{const g=st[focus],f=d.f,v=d.v;if(f==='tuck')g.tuck=v==='1';else if((f==='fit'&&v==='reg')||(f==='cuff'&&v==='plain')||v==='')delete g[f];else g[f]=v});break;
+  case 'gf':change(()=>{const g=st[focus],f=d.f,v=d.v;if(f==='tuck')g.tuck=v==='1';else if((f==='fit'&&v==='reg')||(f==='cuff'&&v==='plain')||v==='')delete g[f];else g[f]=v});
+   if(isC(st[focus].id)){const it=cget(st[focus].id.slice(2));if(it){const g=st[focus],h=cleanHow({fit:g.fit,sl:g.sl,cuff:g.cuff,col:g.col,tuck:g.tuck,len:g.len});if(h)it.how=h;else delete it.how;saveCloset();syncItem(it)}}break;
   case 'hose':change(()=>{st.hose=st.hose||{c:'#1d1a1c'};st.hose.id=d.v;if(d.v==='sheer'&&st.hose.c==='#1d1a1c')st.hose.c='#d8b49a'});break;
   case 'hosec':change(()=>{st.hose.c=d.v});break;
   case 'hair':change(()=>st.hairdo=d.v);break;
