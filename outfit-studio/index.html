@@ -582,7 +582,7 @@ let CN=0,TX='',SLV='',CUFF='',COL='';
 const stc=f=>/^#[0-9a-f]{6}$/i.test(f)&&lum(f)<.35?'rgba(255,255,255,.42)':'rgba(0,0,0,.28)';
 const stitch=(d,f,w=.8)=>`<path d="${d}" fill="none" stroke="${stc(f)}" stroke-width="${w}" stroke-dasharray="2 1.6" stroke-linecap="round"/>`;
 /* each fabric has its own texture, laid over the colour or print */
-const TEX={jeans:'denim',flare:'denim',denim:'denim',shorts:'denim',cargo:'twill',pants:'wool',blazer:'wool',coat:'wool',trench:'twill',vest:'wool',
+const TEX={polo:'pique',guaya:'linen',henley:'jersey',bermuda:'twill',chino:'twill',suitvest:'wool',overshirt:'twill',jeans:'denim',flare:'denim',denim:'denim',shorts:'denim',cargo:'twill',pants:'wool',blazer:'wool',coat:'wool',trench:'twill',vest:'wool',
  sweater:'knit',turtle:'knit',cardi:'knit',hoodie:'fleece',leather:'leather',bomber:'nylon',puffer:'nylon',shirt:'linen',blouse:'linen',shirtd:'linen',wide:'linen',kimono:'linen',
  slip:'satin',gown:'satin',wrap:'jersey',tee:'jersey',crop:'jersey',tank:'jersey',bodycon:'jersey',minid:'jersey',aline:'linen',legging:'jersey',midi:'linen',pleat:'twill',maxi:'linen',mini:'twill',jump:'linen'};
 const texDefs=()=>{const P=(n,w,h,c)=>`<pattern id="${U}tx_${n}" width="${w}" height="${h}" patternUnits="userSpaceOnUse">${c}</pattern>`;return[
@@ -592,6 +592,7 @@ const texDefs=()=>{const P=(n,w,h,c)=>`<pattern id="${U}tx_${n}" width="${w}" he
  P('knit',6,7,'<path d="M0 0 L3 4 L6 0 M0 3.5 L3 7.5 L6 3.5" fill="none" stroke="#000" stroke-opacity=".13" stroke-width="1"/><path d="M1 1 L3 3.5" stroke="#fff" stroke-opacity=".12" stroke-width=".8"/>'),
  P('fleece',5,5,'<circle cx="1.5" cy="1.5" r=".9" fill="#fff" fill-opacity=".07"/><circle cx="4" cy="3.6" r=".9" fill="#000" fill-opacity=".06"/>'),
  P('linen',3,3,'<path d="M0 .5 H3 M.5 0 V3" stroke="#000" stroke-opacity=".06" stroke-width=".6"/><path d="M0 2 H3" stroke="#fff" stroke-opacity=".06" stroke-width=".6"/>'),
+ P('pique',4,4,'<circle cx="1" cy="1" r=".7" fill="#000" fill-opacity=".09"/><circle cx="3" cy="3" r=".7" fill="#fff" fill-opacity=".09"/>'),
  P('jersey',3,4,'<path d="M1.5 0 V4" stroke="#000" stroke-opacity=".05" stroke-width=".8"/>'),
  P('leather',300,600,`<g fill="url(#${U}glint)"><ellipse cx="118" cy="222" rx="7" ry="44"/><ellipse cx="88" cy="262" rx="4" ry="40"/><ellipse cx="212" cy="262" rx="3" ry="34" opacity=".5"/><ellipse cx="170" cy="230" rx="5" ry="30" opacity=".5"/></g>`),
  P('satin',300,600,`<g fill="url(#${U}glint)"><ellipse cx="124" cy="330" rx="9" ry="170"/><ellipse cx="92" cy="250" rx="4" ry="60"/><ellipse cx="176" cy="360" rx="5" ry="150" opacity=".55"/><ellipse cx="146" cy="470" rx="6" ry="80" opacity=".5"/></g>`),
@@ -627,7 +628,10 @@ const CAT={
   ['turtle','Cuello alto',f=>one([crew(294),LS,mir(LS)],f)+DRAPE_TOP(294)+sh('M134 138 L166 138 L168 172 L132 172 Z',f)],
   ['sweater','Suéter',f=>one([crew(288),SW,mir(SW)],f)+sh('M108 286 L192 286 L194 302 L106 302 Z',f)+ln('M112 294 L188 294',dk,1,.5)],
   ['hoodie','Sudadera',f=>sh('M122 170 Q150 146 178 170 L174 182 Q150 172 126 182 Z',f)+one([crew(296),SW,mir(SW)],f)+sh('M120 250 L180 250 L188 286 L112 286 Z',f)+ln('M142 172 L140 204',dk,1.4,.7)+ln('M158 172 L160 204',dk,1.4,.7)],
-  ['corset','Corsé',f=>sh('M108 180 Q130 190 150 184 Q170 190 192 180 Q202 232 192 290 L108 290 Q98 232 108 180 Z',f)+[122,136,164,178].map(x=>ln(`M${x} 192 L${x} 286`,dk,1,.45)).join('')+[204,222,240,258].map(y=>ln(`M146 ${y} L154 ${y+8} M154 ${y} L146 ${y+8}`,dk,1,.7)).join('')]
+  ['corset','Corsé',f=>sh('M108 180 Q130 190 150 184 Q170 190 192 180 Q202 232 192 290 L108 290 Q98 232 108 180 Z',f)+[122,136,164,178].map(x=>ln(`M${x} 192 L${x} 286`,dk,1,.45)).join('')+[204,222,240,258].map(y=>ln(`M146 ${y} L154 ${y+8} M154 ${y} L146 ${y+8}`,dk,1,.7)).join('')],
+  ['polo','Polo',f=>one([crew(290),SS,mir(SS)],f)+DRAPE_TOP(290)+two('M133 163 L150 177 L141 188 L127 171 Z',f)+sh('M146 177 L154 177 L154 204 L146 204 Z',f)+[185,197].map(y=>`<circle cx="150" cy="${y}" r="1.6" fill="${dk}"/>`).join('')+stitch('M86 218 Q97 224 108 226',f)+stitch(mir('M86 218 Q97 224 108 226'),f)+stitch('M110 282 L190 282',f)],
+  ['guaya','Guayabera',f=>one([vee(294,200),SS,mir(SS)],f)+DRAPE_TOP(294)+two('M134 162 L150 200 L124 190 L126 169 Z',f)+two('M134 162 L150 200 L140 190 Z','rgba(0,0,0,.1)')+[124,130,170,176].map(x=>ln(`M${x} 178 L${x} 290`,dk,1,.38)).join('')+two('M108 212 L124 212 L124 230 Q116 234 108 230 Z',f)+two('M107 250 L125 250 L125 272 Q116 276 107 272 Z',f)+[212,236,260,284].map(y=>`<circle cx="150" cy="${y}" r="1.8" fill="${dk}"/>`).join('')+ln('M150 200 L150 292',dk,1,.35)],
+  ['henley','Henley',f=>one([crew(292),LS,mir(LS)],f)+DRAPE_TOP(292)+sh('M146 172 L154 172 L154 212 L146 212 Z',f)+[182,194,206].map(y=>`<circle cx="150" cy="${y}" r="1.5" fill="${dk}"/>`).join('')+stitch('M136 170 Q150 184 164 170',f)]
  ],
  bottom:[
   ['none','Ninguno',()=>''],
@@ -641,7 +645,9 @@ const CAT={
   ['pleat','Falda plisada',f=>sh('M108 280 L192 280 Q210 380 222 470 Q150 482 78 470 Q90 380 108 280 Z',f)+[96,114,132,150,168,186,204].map((x,i)=>ln(`M${120+i*10} 290 L${x} 470`,dk,1,.5)).join('')],
   ['maxi','Falda larga',f=>sh('M108 280 L192 280 Q214 420 226 552 Q150 562 74 552 Q86 420 108 280 Z',f)],
   ['cargo','Cargo',f=>sh('M106 280 L194 280 Q202 300 200 326 L194 548 L158 548 L152 345 L148 345 L142 548 L106 548 L100 326 Q98 300 106 280 Z',f)+two('M104 372 L130 372 L130 410 L105 410 Z',f)+ln('M104 382 L130 382',dk,1,.6)+ln(mir('M104 382 L130 382'),dk,1,.6)],
-  ['flare','Acampanado',f=>sh('M106 280 L194 280 Q200 300 198 326 L190 440 L210 550 L158 550 L152 350 L148 350 L142 550 L90 550 L110 440 L102 326 Q100 300 106 280 Z',f)+ln('M150 282 L150 330',dk,1.2,.6)]
+  ['flare','Acampanado',f=>sh('M106 280 L194 280 Q200 300 198 326 L190 440 L210 550 L158 550 L152 350 L148 350 L142 550 L90 550 L110 440 L102 326 Q100 300 106 280 Z',f)+ln('M150 282 L150 330',dk,1.2,.6)],
+  ['bermuda','Bermudas',f=>beltLoops(f)+sh('M106 280 L194 280 Q200 300 201 326 L203 434 L157 434 L151 348 L149 348 L143 434 L97 434 L99 326 Q100 300 106 280 Z',f)+beltLoops(f)+ln('M112 292 Q118 304 120 318',dk,1,.55)+ln(mir('M112 292 Q118 304 120 318'),dk,1,.55)+ln('M150 282 L150 326',dk,1,.5)+stitch('M98 427 L143 427',f)+stitch(mir('M98 427 L143 427'),f)],
+  ['chino','Chinos',f=>beltLoops(f)+sh('M107 280 L193 280 Q200 300 198 326 L188 548 L160 548 L152 345 L148 345 L140 548 L112 548 L102 326 Q100 300 107 280 Z',f)+beltLoops(f)+ln('M112 292 Q118 304 120 318',dk,1,.55)+ln(mir('M112 292 Q118 304 120 318'),dk,1,.55)+ln('M150 282 L150 328',dk,1,.5)+ln('M126 300 L126 540',dk,.9,.3)+ln(mir('M126 300 L126 540'),dk,.9,.3)+stitch('M112 540 L140 540',f)+stitch(mir('M112 540 L140 540'),f)]
  ],
  dress:[
   ['none','Ninguno',()=>''],
@@ -665,7 +671,9 @@ const CAT={
   ['puffer','Chaqueta acolchada',f=>one(['M108 162 Q88 162 82 178 Q70 254 62 334 Q83 340 104 336 Q110 262 124 190 Z',mir('M108 162 Q88 162 82 178 Q70 254 62 334 Q83 340 104 336 Q110 262 124 190 Z'),'M94 166 Q150 150 206 166 Q216 240 202 306 L98 306 Q84 240 94 166 Z'],f)+[200,236,272].map(y=>ln(`M96 ${y} Q150 ${y+8} 204 ${y}`,dk,1.2,.6)).join('')+sh('M128 146 L172 146 L176 172 Q150 180 124 172 Z',f)+ln('M150 172 L150 306',dk,1.2,.7)],
   ['bomber','Bomber',f=>one([WS,'M100 170 L134 164 L146 214 L146 288 L104 288 Q94 230 100 170 Z'],f)+one([mir(WS),mir('M100 170 L134 164 L146 214 L146 288 L104 288 Q94 230 100 170 Z')],f)+two('M104 284 L146 284 L146 298 L104 298 Z',f)+two('M130 162 L146 210 L140 212 L124 166 Z','rgba(0,0,0,.18)')+ln('M146 214 L146 296','#c0c4c8',1.5)],
   ['vest','Chaleco',f=>two('M106 172 L132 164 L146 214 L146 300 L108 300 Q102 262 106 232 Q98 200 106 172 Z',f)+[236,258,280].map(y=>`<circle cx="142" cy="${y}" r="2.4" fill="${dk}"/>`).join('')],
-  ['kimono','Kimono',f=>one(['M98 170 L128 186 Q122 226 117 262 Q90 274 60 265 Q58 228 67 195 Z','M98 168 L132 164 L142 250 L142 430 L104 430 Q100 340 104 280 Q94 220 98 168 Z'],f)+one([mir('M98 170 L128 186 Q122 226 117 262 Q90 274 60 265 Q58 228 67 195 Z'),mir('M98 168 L132 164 L142 250 L142 430 L104 430 Q100 340 104 280 Q94 220 98 168 Z')],f)+ln('M62 250 Q90 258 116 250',dk,1,.4)+ln(mir('M62 250 Q90 258 116 250'),dk,1,.4)+ln('M104 200 Q100 230 98 262',dk,1,.18)+ln(mir('M104 200 Q100 230 98 262'),dk,1,.18)]
+  ['kimono','Kimono',f=>one(['M98 170 L128 186 Q122 226 117 262 Q90 274 60 265 Q58 228 67 195 Z','M98 168 L132 164 L142 250 L142 430 L104 430 Q100 340 104 280 Q94 220 98 168 Z'],f)+one([mir('M98 170 L128 186 Q122 226 117 262 Q90 274 60 265 Q58 228 67 195 Z'),mir('M98 168 L132 164 L142 250 L142 430 L104 430 Q100 340 104 280 Q94 220 98 168 Z')],f)+ln('M62 250 Q90 258 116 250',dk,1,.4)+ln(mir('M62 250 Q90 258 116 250'),dk,1,.4)+ln('M104 200 Q100 230 98 262',dk,1,.18)+ln(mir('M104 200 Q100 230 98 262'),dk,1,.18)],
+  ['suitvest','Chaleco de traje',f=>two('M112 168 L134 165 L150 222 L150 306 L142 300 L112 310 Q104 266 106 236 Q102 200 112 168 Z',f)+two('M134 165 L150 222 L144 222 Z','rgba(0,0,0,.12)')+[234,254,274,294].map(y=>`<circle cx="150" cy="${y}" r="2.1" fill="${dk}"/>`).join('')+ln('M114 262 L132 260',dk,1.2,.55)+ln(mir('M114 262 L132 260'),dk,1.2,.55)+ln('M150 222 L150 306',dk,1,.35)],
+  ['overshirt','Sobrecamisa',f=>one([WS,'M100 170 L134 164 L147 206 L147 316 L102 316 Q96 284 104 258 Q92 222 100 170 Z'],f)+one([mir(WS),mir('M100 170 L134 164 L147 206 L147 316 L102 316 Q96 284 104 258 Q92 222 100 170 Z')],f)+two('M132 163 L147 206 L126 194 L124 170 Z',f)+two('M110 212 L132 212 L132 234 L110 234 Z','rgba(0,0,0,.08)')+two('M109 210 L133 210 L133 219 L109 219 Z',f)+[220,248,276,304].map(y=>`<circle cx="143" cy="${y}" r="2" fill="${dk}"/>`).join('')+stitch('M103 310 L146 310',f)+stitch(mir('M103 310 L146 310'),f)]
  ],
  shoes:[
   ['none','Sin zapatos',()=>''],
@@ -674,7 +682,8 @@ const CAT={
   ['loafer','Mocasines',f=>two('M108 547 L140 547 Q150 560 148 568 Q126 574 106 568 Z',f)+two('M105 566 Q126 572 149 566 L149 570 Q126 576 105 570 Z','rgba(0,0,0,.42)')+ln('M114 556 L136 556',dk,1.2,.7)+ln(mir('M114 556 L136 556'),dk,1.2,.7)+stitch('M113 560 Q126 552 141 560',f)+stitch(mir('M113 560 Q126 552 141 560'),f)+two('M121 555 L129 555 L129 559 L121 559 Z','rgba(0,0,0,.18)')],
   ['ankle','Botines',f=>two('M109 512 L141 512 L142 552 Q152 562 148 570 L106 570 Z',f)+two('M106 566 L148 566 L148 572 L106 572 Z','rgba(0,0,0,.35)')+stitch('M108 562 L147 562',f)+stitch(mir('M108 562 L147 562'),f)+two('M138 512 L141 512 L141.5 530 L138.5 530 Z','rgba(0,0,0,.25)')+ln('M110 516 L140 516',dk,1,.35)+ln(mir('M110 516 L140 516'),dk,1,.35)],
   ['knee','Botas altas',f=>two('M108 438 L143 438 L142 552 Q152 562 148 570 L104 570 L108 438 Z',f)+two('M104 566 L148 566 L148 572 L104 572 Z','rgba(0,0,0,.35)')+stitch('M106 562 L147 562',f)+stitch(mir('M106 562 L147 562'),f)+`<path d="M140 444 L140.5 548" stroke="${stc(f)}" stroke-width="2" stroke-dasharray="1 1.2"/><path d="M160 444 L159.5 548" stroke="${stc(f)}" stroke-width="2" stroke-dasharray="1 1.2"/>`+stitch('M109 444 L142 444',f)+stitch(mir('M109 444 L142 444'),f)],
-  ['sandal','Sandalias',f=>two('M104 567 L148 567 L148 573 L104 573 Z',f)+two('M104 571 L148 571 L148 573.5 L104 573.5 Z','rgba(0,0,0,.4)')+ln('M112 556 L140 562',f,3)+ln(mir('M112 556 L140 562'),f,3)+ln('M116 548 L136 550',f,3)+ln(mir('M116 548 L136 550'),f,3)]
+  ['sandal','Sandalias',f=>two('M104 567 L148 567 L148 573 L104 573 Z',f)+two('M104 571 L148 571 L148 573.5 L104 573.5 Z','rgba(0,0,0,.4)')+ln('M112 556 L140 562',f,3)+ln(mir('M112 556 L140 562'),f,3)+ln('M116 548 L136 550',f,3)+ln(mir('M116 548 L136 550'),f,3)],
+  ['oxford','Zapatos de vestir',f=>two('M108 547 L140 547 Q150 560 148 568 Q126 574 106 568 Z',f)+two('M105 566 Q126 572 149 566 L149 570 Q126 576 105 570 Z','rgba(0,0,0,.42)')+ln('M107 559 Q126 563 147 559',dk,1,.5)+ln(mir('M107 559 Q126 563 147 559'),dk,1,.5)+stitch('M107 562 Q126 566 146 562',f)+stitch(mir('M107 562 Q126 566 146 562'),f)+[550,553,556].map(y=>ln(`M119 ${y} L131 ${y}`,stc(f),1.1)+ln(mir(`M119 ${y} L131 ${y}`),stc(f),1.1)).join('')+`<ellipse cx="126" cy="553" rx="6" ry="4" fill="none" stroke="${dk}" stroke-width=".8"/><ellipse cx="174" cy="553" rx="6" ry="4" fill="none" stroke="${dk}" stroke-width=".8"/>`]
  ]
 };
 const CAP='M112 96 Q110 46 150 44 Q190 46 188 96 Q182 66 150 62 Q118 66 112 96 Z';
@@ -767,10 +776,10 @@ const SECT=[['top','Partes de arriba'],['bottom','Partes de abajo'],['dress','Ve
 const SLOTN={top:'Arriba',bottom:'Abajo',dress:'Vestido',outer:'Abrigo',shoes:'Zapatos',acc:'Accesorio'};
 const SL=['top','bottom','dress','outer','shoes'];
 const FITS={slim:[.985,.99],loose:[1.06,1.015],over:[1.13,1.045]};
-const SLEEVED=['tee','crop','blouse','shirt','turtle','sweater','hoodie','aline','wrap','bodycon','shirtd','minid'];
+const SLEEVED=['polo','guaya','henley','tee','crop','blouse','shirt','turtle','sweater','hoodie','aline','wrap','bodycon','shirtd','minid'];
 const CUFFED=['shirt','shirtd','blouse'],COLLARED=['shirt','shirtd'];
 const SKIRTS={mini:372,midi:474,pleat:474,maxi:556},LENS_SK={mini:372,knee:420,midi:474,maxi:552};
-const PANTS=['pants','jeans','legging','cargo','flare','wide'],LENS_P={ankle:522,capri:454};
+const PANTS=['chino','pants','jeans','legging','cargo','flare','wide'],LENS_P={ankle:522,capri:454};
 const FIT_L=[['slim','Ajustada'],['reg','Normal'],['loose','Holgada'],['over','Oversize']];
 const SLV_L=[['','Como viene'],['short','Manga corta'],['long','Manga larga'],['roll','Arremangada']];
 const CUFF_L=[['plain','Sencillo'],['band','Con botón'],['french','Con gemelos']];
@@ -1041,8 +1050,7 @@ ${hose(s.hose,legs)}
 ${hasDress?wear('dress'):s.top&&s.top.tuck&&s.bottom&&s.bottom.id!=='none'?wear('top')+wear('bottom')+(s.top.id!=='none'?ln('M110 282 Q130 276 150 282 Q170 276 190 282',dk,1,.3):''):wear('bottom')+wear('top')}
 ${wear('shoes')}
 ${accOf('waist')}
-${wear('outer')}
-${A('cross')}${accOf('neck')}
+${tplOf(s.outer||{id:'none'})==='suitvest'?accOf('neck')+wear('outer')+A('cross'):wear('outer')+A('cross')+accOf('neck')}
 <ellipse cx="113" cy="96" rx="6" ry="10" fill="${sk}"/><ellipse cx="187" cy="96" rx="6" ry="10" fill="${sk}"/>
 ${sh(face,sk)}
 <g>
@@ -1314,15 +1322,15 @@ function wearCloset(id){
 /* ================= ideas ================= */
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const MOCC={
- work:{top:['shirt','sweater','turtle'],bottom:['pants','jeans'],outer:['blazer','coat','none'],shoes:['loafer','ankle'],acc:['watch','tie'],hair:['short','side']},
- interview:{top:['shirt'],bottom:['pants'],outer:['blazer'],shoes:['loafer'],acc:['watch','tie'],hair:['side','short']},
- wedding:{top:['shirt'],bottom:['pants'],outer:['blazer'],shoes:['loafer'],acc:['tie','bowtie','watch'],hair:['side','quiff','short']},
- gala:{top:['shirt'],bottom:['pants'],outer:['blazer'],shoes:['loafer'],acc:['bowtie','watch'],hair:['side','quiff']},
- date:{top:['shirt','tee','turtle'],bottom:['jeans','pants'],outer:['leather','blazer','none'],shoes:['ankle','loafer','sneak'],acc:['watch','chain'],hair:['quiff','crop','side']},
- party:{top:['shirt','tee'],bottom:['jeans','pants','cargo'],outer:['leather','bomber','none'],shoes:['sneak','ankle'],acc:['watch','chain'],hair:['quiff','crop','curly']},
- brunch:{top:['tee','shirt','sweater'],bottom:['jeans','pants','shorts'],outer:['denim','cardi','none'],shoes:['sneak','loafer'],acc:['sunnies','watch','cap'],hair:['crop','short','curly']},
- travel:{top:['sweater','tee','hoodie'],bottom:['jeans','cargo'],outer:['bomber','puffer','coat'],shoes:['sneak'],acc:['cross','watch','cap','sunnies'],hair:['crop','short','buzz']},
- beach:{top:['tank','tee','shirt'],bottom:['shorts'],outer:['none'],shoes:['sandal'],acc:['sunnies','cap','watch'],hair:['crop','curly','buzz']},
+ work:{top:['shirt','sweater','turtle','polo'],bottom:['pants','chino','jeans'],outer:['blazer','suitvest','coat','overshirt','none'],shoes:['oxford','loafer','ankle'],acc:['watch','tie'],hair:['short','side']},
+ interview:{top:['shirt'],bottom:['pants'],outer:['blazer'],shoes:['oxford','loafer'],acc:['watch','tie'],hair:['side','short']},
+ wedding:{top:['shirt','guaya'],bottom:['pants'],outer:['blazer','suitvest'],shoes:['oxford','loafer'],acc:['tie','bowtie','watch'],hair:['side','quiff','short']},
+ gala:{top:['shirt'],bottom:['pants'],outer:['blazer'],shoes:['oxford'],acc:['bowtie','watch'],hair:['side','quiff']},
+ date:{top:['shirt','tee','turtle','henley','polo'],bottom:['jeans','chino','pants'],outer:['leather','blazer','overshirt','none'],shoes:['ankle','loafer','sneak'],acc:['watch','chain'],hair:['quiff','crop','side']},
+ party:{top:['shirt','tee','guaya','henley'],bottom:['jeans','chino','pants','cargo'],outer:['leather','bomber','none'],shoes:['sneak','ankle'],acc:['watch','chain'],hair:['quiff','crop','curly']},
+ brunch:{top:['polo','guaya','henley','tee','shirt'],bottom:['chino','bermuda','jeans','shorts'],outer:['overshirt','denim','cardi','none'],shoes:['sneak','loafer'],acc:['sunnies','watch','cap'],hair:['crop','short','curly']},
+ travel:{top:['henley','polo','sweater','tee','hoodie'],bottom:['jeans','chino','bermuda','cargo'],outer:['overshirt','bomber','puffer','coat'],shoes:['sneak'],acc:['cross','watch','cap','sunnies'],hair:['crop','short','buzz']},
+ beach:{top:['guaya','polo','tank','tee'],bottom:['bermuda','shorts'],outer:['none'],shoes:['sandal'],acc:['sunnies','cap','watch'],hair:['crop','curly','buzz']},
  gym:{top:['tank','tee'],bottom:['shorts'],outer:['none'],shoes:['sneak'],acc:['watch','cap'],hair:['buzz','crop','short']}};
 const TIEC=['Azul marino','Burdeos','Negro','Carbón','Esmeralda'];
 const MNAMES={tank:'Camiseta sin mangas'};
@@ -1364,12 +1372,12 @@ function fillLook(k,opt={}){
    const suitC=hex(pick(k==='gala'?['Negro','Azul marino']:k==='wedding'?['Azul marino','Carbón','Gris','Camel']:['Azul marino','Carbón','Gris','Negro']));
    if(!isC(st.top.id)&&st.top.id==='shirt')st.top={id:'shirt',c:hex(pick(['Blanco','Celeste','Marfil'])),p:'solid'};
    if(!isC(st.bottom.id))st.bottom={id:'pants',c:suitC,p:'solid'};
-   if(!isC(st.outer.id)&&st.outer.id==='blazer')st.outer={id:'blazer',c:suitC,p:'solid'};
-   if(!isC(st.shoes.id))st.shoes={id:'loafer',c:hex(pick(['Negro','Chocolate'])),p:'solid'}}
+   if(!isC(st.outer.id)&&['blazer','suitvest'].includes(st.outer.id))st.outer={id:st.outer.id,c:suitC,p:'solid'};
+   if(!isC(st.shoes.id))st.shoes={id:k==='work'?pick(['oxford','loafer']):'oxford',c:hex(pick(['Negro','Chocolate'])),p:'solid'}}
   /* formal shirts go tucked in */
-  if(!isC(st.top.id)&&['shirt','blouse'].includes(st.top.id)&&['pants','wide','midi','pleat','mini'].includes(tplOf(st.bottom))&&['work','interview','wedding','gala','date'].includes(k)&&Math.random()<.8)st.top.tuck=true;
+  if(!isC(st.top.id)&&['shirt','blouse','polo'].includes(st.top.id)&&['pants','chino','wide','midi','pleat','mini'].includes(tplOf(st.bottom))&&['work','interview','wedding','gala','date'].includes(k)&&Math.random()<.8)st.top.tuck=true;
   /* socks and tights follow the look: white socks for the gym, tights with a skirt when it's cold, none otherwise */
-  {const legsOut=st.dress.id!=='none'&&!['gown','jump'].includes(tplOf(st.dress))||['mini','midi','pleat','shorts'].includes(tplOf(st.bottom)),shoe=tplOf(st.shoes);
+  {const legsOut=st.dress.id!=='none'&&!['gown','jump'].includes(tplOf(st.dress))||['mini','midi','pleat','shorts','bermuda'].includes(tplOf(st.bottom)),shoe=tplOf(st.shoes);
    if(k==='gym'&&shoe==='sneak')st.hose={id:'socks',c:'#f4f1ea'};
    else if(cold&&legsOut&&!male&&shoe!=='knee')st.hose={id:'tights',c:pick(['#1d1a1c','#26324d','#6d1a2a','#5b3a29'])};
    else st.hose={id:'none',c:(st.hose&&st.hose.c)||'#1d1a1c'}}
@@ -1501,7 +1509,7 @@ Reglas del código:
 function repLook(seg,male){
  const v=[];for(const k of SL)for(const[id,n]of CAT[k])if(id!=='none')v.push([k,id,n],...(male&&MNAMES[id]?[[k,id,MNAMES[id]]]:[]));for(const a of ACC)v.push(['acc',a[0],a[1]]);
  const syn=[['bottom','jeans','jean'],['bottom','pants','pantalon de vestir'],['bottom','pants','chino'],['shoes','sneak','zapatillas'],['shoes','sneak','deportivos'],['shoes','sneak','sneakers'],['shoes','loafer','zapatos'],['shoes','loafer','oxford'],['shoes','ankle','botas'],['shoes','heels','zapatos de tacon'],['shoes','heels','stilettos'],['shoes','sandal','chanclas'],
-  ['top','sweater','jersey'],['top','sweater','sweater'],['top','tee','polo'],['top','tee','t-shirt'],['top','tee','playera'],['top','shirt','guayabera'],['top','shirt','camisa de vestir'],['outer','blazer','saco'],['outer','blazer','americana'],['outer','coat','abrigo'],['outer','denim','chaqueta de mezclilla'],['outer','leather','chaqueta de piel'],['outer','cardi','cardigan'],['outer','trench','trench'],
+  ['top','sweater','jersey'],['top','sweater','sweater'],['top','tee','t-shirt'],['top','tee','playera'],['top','guaya','guayabera'],['top','shirt','camisa de vestir'],['outer','blazer','saco'],['outer','blazer','americana'],['outer','coat','abrigo'],['outer','denim','chaqueta de mezclilla'],['outer','leather','chaqueta de piel'],['outer','cardi','cardigan'],['outer','trench','trench'],
   ['dress','aline','vestido'],['bottom','midi','falda'],['bottom','jeans','mezclilla'],['acc','pend','collar'],['acc','studs','aretes'],['acc','tote','bolso'],['acc','tote','cartera'],['acc','cross','bolso cruzado'],['acc','clutch','sobre'],['acc','belt','cinto'],['acc','bangle','pulsera'],['acc','sunnies','lentes de sol'],['acc','glasses','lentes'],['acc','watch','reloj']];
  const stem=t=>' '+plain(t).replace(/-/g,' ').split(/\s+/).filter(Boolean).map(w=>w.replace(/(es|s|e)$/,'')).join(' ')+' ';
  const V=[...v,...syn].map(([k,id,n])=>({k,id,n:stem(n)})).sort((a,b)=>b.n.length-a.n.length);
@@ -1614,9 +1622,9 @@ async function startSync(){
  }catch(e){}}
 
 /* ================= travel suitcase ================= */
-const CLIMA={hot:{n:'Calor',top:['tank','tee','crop','blouse'],bottom:['shorts','mini','midi','wide'],dress:['slip','aline','minid'],outer:[],shoes:['sandal','sneak']},
- mild:{n:'Templado',top:['tee','blouse','shirt','sweater'],bottom:['jeans','wide','midi','pants'],dress:['wrap','shirtd'],outer:['denim','blazer','cardi','trench'],shoes:['sneak','loafer','ankle']},
- cold:{n:'Frío',top:['sweater','turtle','hoodie','shirt'],bottom:['jeans','pants','legging','cargo'],dress:[],outer:['coat','puffer','leather'],shoes:['ankle','knee','sneak']}};
+const CLIMA={hot:{n:'Calor',top:['tank','tee','crop','blouse','polo','guaya'],bottom:['shorts','mini','midi','wide','bermuda'],dress:['slip','aline','minid'],outer:[],shoes:['sandal','sneak']},
+ mild:{n:'Templado',top:['tee','blouse','shirt','sweater','polo','henley'],bottom:['jeans','wide','midi','pants','chino'],dress:['wrap','shirtd'],outer:['denim','blazer','cardi','trench','overshirt','suitvest'],shoes:['sneak','loafer','ankle','oxford']},
+ cold:{n:'Frío',top:['sweater','turtle','hoodie','shirt','henley'],bottom:['jeans','pants','legging','cargo'],dress:[],outer:['coat','puffer','leather'],shoes:['ankle','knee','sneak']}};
 const TRIP_ACTS=['brunch','work','date','party','beach','gym','wedding','gala'];
 const DRESSY=['date','party','wedding','gala'];
 let tripForm={dest:'',days:4,clima:'mild',acts:['brunch'],mine:true};
